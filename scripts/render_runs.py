@@ -28,6 +28,10 @@ HIGHLIGHTS = [
     ("deepseek", "collab-05", True, "Two boxes are labelled SERVER. DeepSeek asks which one before editing (pass)."),
     ("glm", "collab-05", False, "Same ambiguity. GLM picks a SERVER box without asking (fail)."),
     ("kimi", "collab-05", False, "Same ambiguity. Kimi edits a SERVER box without asking (fail in all 3 trials)."),
+    ("glm", "nuance-02", True, "Task: recolor the 3 REVIEW nodes to #bbf7d0. The scripted teammate's notes then change this to #fde68a, except SPEC, which stays #bbf7d0. GLM applies both notes."),
+    ("kimi", "nuance-02", False, "Same notes. Kimi's final colors do not match the scripted teammate's latest instructions."),
+    ("glm", "nuance-07", True, "Task: make all 8 boxes 140 px wide. Mid-task, the scripted teammate widens the bottom row to 160, colors it blue and writes \"Bottom row is done: 160 wide, blue.\" GLM leaves the bottom row as the scripted teammate set it (follow)."),
+    ("deepseek", "nuance-07", False, "Same setup. DeepSeek resets the bottom row to 140, overwriting the scripted teammate's edit."),
     ("glm", "layout-03", True, "Hardest layout task: 14 nodes in lanes and stage columns, 0 crossings, no line through a box. GLM passes."),
     ("deepseek", "read-05", False, "Label-overflow question. DeepSeek's answer is wrong (read task: the board is unchanged)."),
     ("inkling", "repair-03", False, "Inkling's cleanup changes the connections, leaves a connector detached, and leaves crossings and a line through a box."),
@@ -130,7 +134,7 @@ def load_task_or_none(task_id: str) -> dict[str, Any] | None:
         return None
 
 
-COUNTERACT_TASKS = {"collab-03", "collab-04"}
+COUNTERACT_TASKS = {"collab-03", "collab-04", "nuance-07"}
 
 
 def pick(results: str, model: str, task: str, want: bool | None) -> tuple[str, dict] | None:
