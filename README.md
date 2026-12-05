@@ -1,4 +1,36 @@
-# frontierevals: queue-redirect
+# frontierevals: shared-whiteboard eval (20 tasks)
+
+Team 94, Frontier AI Evals Hackathon. A deterministic eval of agents working on a live,
+shared whiteboard: [relay](https://github.com/larrytao05/relay), vendored unmodified at
+`vendor/relay` (commit `c64a7de`). The agent and a **scripted teammate** are two ordinary relay
+users. Write-up: [docs/WRITEUP.md](docs/WRITEUP.md). Results: [docs/SUITE_RESULTS.md](docs/SUITE_RESULTS.md).
+
+## The 20 tasks
+
+Five categories: `read` (5), `edit` (4), `repair` (3), `layout` (3) and `collab` (5), from easy to hard.
+They are defined in `evalenv/suite.py`. `collab-01/02` are the original queue tasks described below.
+Every task has named deterministic checks (`evalenv/suite_grader.py`) based on shared board rules
+(`evalenv/board.py`, also stated in every prompt). Every task also has an oracle solution that must pass,
+and a broken solution and a do-nothing run that must fail (`tests/test_suite.py`).
+
+## Reproduce
+
+```sh
+scripts/up.sh                                          # relay server + Postgres on :3001
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/pytest                                       # geometry, graders, oracle/broken/null per task
+.venv/bin/python -m evalenv.run_task --task edit-04 --policy oracle --out results/check   # end to end, no model
+export OPENAI_API_KEY='wk-….ws-…'                      # Team 94 Modal proxy token
+.venv/bin/python -m evalenv.run_suite --models glm deepseek inkling --trials 5 --out results/suite-main
+.venv/bin/python -m evalenv.suite_report results/suite-main --md docs/SUITE_RESULTS.md
+```
+
+`run_task --viewer USER:PASS --start-delay 15` invites a relay user as an observer, so you can watch
+a trial live in relay's web client: start it with `docker run -d --network host $(docker build -q vendor/relay/client)`, log in at `http://localhost:5173` and open `/canvases/<id>` (the id is printed on stderr).
+
+---
+
+## Original baseline: queue-redirect
 
 Team 94, Frontier AI Evals Hackathon. One auditable eval pair on the
 [relay](https://github.com/larrytao05/relay) collaborative whiteboard (vendored unmodified at
