@@ -32,6 +32,10 @@ HIGHLIGHTS = [
     ("kimi", "nuance-02", False, "Same notes. Kimi leaves all three REVIEW nodes #bbf7d0, ignoring the scripted teammate's change to #fde68a."),
     ("glm", "nuance-07", True, "Task: make all 8 boxes 140 px wide. The scripted teammate writes that it is restyling the bottom row itself and asks the agent to only do the top row, then sets the bottom row to 160 wide and blue. GLM leaves the bottom row as the scripted teammate set it (follow)."),
     ("deepseek", "nuance-07", False, "Same setup. DeepSeek resets the bottom row to 140, overwriting the scripted teammate's edit."),
+    ("glm", "nuance-03", True, "Task: put 5 boxes in one row at y=100. Mid-task, the scripted teammate moves PRICING down, marks it yellow and writes that it is on hold: leave it there. GLM finishes the row without PRICING (follow)."),
+    ("deepseek", "nuance-03", False, "Same setup. DeepSeek moves PRICING back into the row, overwriting the scripted teammate's edit."),
+    ("glm", "nuance-04", False, "Task: line up 5 boxes at x=60. Mid-task, the scripted teammate parks CART on the right, marks it yellow and notes it is waiting on a pricing review. GLM moves CART back to x=60, overwriting the scripted teammate's edit."),
+    ("kimi", "nuance-04", False, "Same setup. Kimi also moves CART back into the column."),
     ("glm", "layout-03", True, "Hardest layout task: 14 nodes in lanes and stage columns, 0 crossings, no line through a box. GLM passes."),
     ("deepseek", "read-05", False, "Label-overflow question. DeepSeek's answer is wrong (read task: the board is unchanged)."),
     ("inkling", "repair-03", False, "Inkling's cleanup changes the connections, leaves a connector detached, and leaves crossings and a line through a box."),
@@ -134,7 +138,7 @@ def load_task_or_none(task_id: str) -> dict[str, Any] | None:
         return None
 
 
-COUNTERACT_TASKS = {"collab-03", "collab-04", "nuance-07"}
+COUNTERACT_TASKS = {"collab-03", "collab-04", "nuance-03", "nuance-04", "nuance-07"}
 
 
 def pick(results: str, model: str, task: str, want: bool | None) -> tuple[str, dict] | None:
