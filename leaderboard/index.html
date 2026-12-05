@@ -55,6 +55,20 @@ td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .box h4{margin:0 0 6px;font-size:15px}.box p,.box li{color:var(--mute);margin:0;font-size:14px}.box ul{margin:0;padding-left:18px}
+.runs{display:grid;gap:16px}
+.run{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.run-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.run-h b{font-size:16px}.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.badge.pass{background:rgba(52,211,153,.15);color:var(--ok)}.badge.fail{background:rgba(248,113,113,.16);color:var(--bad)}
+.badge.lbl{background:rgba(251,191,36,.14);color:var(--warn)}
+.run p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.frames{grid-template-columns:1fr}}
+.frame{margin:0}.frame img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.frame figcaption{font-size:12.5px;color:var(--mute);margin-top:5px}
+.checks{margin-top:10px;font-size:13px;color:var(--mute)}.checks code{color:#fca5a5}
+.runbtn{margin-left:8px;background:var(--panel2);border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:12px;cursor:pointer;font-weight:600}.runbtn:hover{border-color:var(--acc)}tr.runrow>td{white-space:normal;background:#0e1528;padding:14px}tr.runrow .runs{max-width:1060px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 </style>
 </head>
@@ -89,7 +103,8 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 
 <section>
   <h2>By task</h2>
-  <p class="hint">Successful trials / trials run per model (3 trials per task per model). "–" = no valid trials.</p>
+  <p class="hint">Successful trials / trials run per model (3 trials per task per model). "–" = no valid trials. Click <b>▸ runs</b> on a task to see before/after boards of selected trials, rendered from the relay operation journal: the seed board, the board just after the scripted teammate's edit (collab tasks), and the final board. Click a frame to open it full size.</p>
+  <div class="legend"><span><i class="sw" style="background:#f59e0b"></i>changed by the scripted teammate</span><span><i class="sw" style="background:#6366f1"></i>created or edited by the agent</span></div>
   <div class="tabs" id="tabs"></div>
   <div class="card scroll"><table id="tasks"></table></div>
 </section>
@@ -135,8 +150,14 @@ const DESC={
 const CATS=['read','edit','repair','layout','collab'];
 const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
 const pill=(c)=>{if(!c||!c[1])return '<span class="pill pna">–</span>';const[k,n]=c;const cls=k===n?'p100':k===0?'p0':'pmid';return `<span class="pill ${cls}">${k}/${n}</span>`};
-const pos=v=>Math.max(0,Math.min(100,(v-0.5)/0.5*100));
-fetch('data.json').then(r=>r.json()).then(d=>{
+let LO=0.5;const pos=v=>Math.max(0,Math.min(100,(v-LO)/(1-LO)*100));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const runCard=r=>`<div class="run"><div class="run-h"><b>${esc(r.model)}</b><span class="cat">${esc(r.task)}</span>
+  <span class="badge ${r.success?'pass':'fail'}">${r.success?'PASS':'FAIL'}</span>${r.label?`<span class="badge lbl">${esc(r.label)}</span>`:''}</div>
+  <p>${esc(r.blurb)}</p><div class="frames">${r.frames.map(f=>`<figure class="frame"><a href="${esc(f.file)}" target="_blank" rel="noopener"><img src="${esc(f.file)}" alt="${esc(r.task+' '+r.model+': '+f.label)}" loading="lazy"></a><figcaption>${esc(f.label)}</figcaption></figure>`).join('')}</div>
+  <div class="checks">Grader: ${r.n_checks-r.failed.length}/${r.n_checks} checks passed${r.failed.length?` · failed: ${r.failed.map(c=>`<code>${esc(c)}</code>`).join(', ')}`:''}${r.answer!=null?` · answer: <code>${esc(JSON.stringify(r.answer))}</code>`:''}${r.expected?` · expected: <code style="color:#6ee7b7">${esc(JSON.stringify(r.expected))}</code>`:''}${r.asks?` · asked the user ${r.asks}×`:''} · <span class="sub">${esc(r.trial)}</span></div></div>`;
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,R])=>{
+ const RUNS={};R.forEach(r=>(RUNS[r.task]=RUNS[r.task]||[]).push(r));const open=new Set(['collab-03']);
  const M=[...d.models].sort((a,b)=>b.pass/b.n-a.pass/a.n);
  const total=M.reduce((s,m)=>s+m.n,0);
  const ct=(t,f)=>M.reduce((x,m)=>x+f(m,t),0);const cn=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.tasks[t]?.[1]||0),0);const cc=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.labels?.[t]?.counteract||0),0);
@@ -154,10 +175,11 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  const renderTasks=()=>{
   const T=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
   document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name}</th>`).join('')+'</tr></thead><tbody>'+
-   T.map(t=>`<tr><td><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b></td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>').join('')+'</tbody>';
+   T.map(t=>`<tr><td><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
   tabs.innerHTML=['all',...CATS].map(c=>`<button class="tab ${c===cur?'on':''}" data-c="${c}">${c}</button>`).join('');
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
+ document.getElementById('tasks').addEventListener('click',e=>{const t=e.target.closest('.runbtn')?.dataset.t;if(t){open.has(t)?open.delete(t):open.add(t);renderTasks()}});
  renderTasks();
 });
 </script>
