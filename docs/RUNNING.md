@@ -67,9 +67,15 @@ valk run download <run-id> --output run-output/<run-id>
 Task 0 is `pre-task-move` and task 1 is `queue-redirect` (alphabetical).
 
 These commands work from any machine with `valk` installed and logged in to `team-94`. The sandbox
-always runs on Modal. Building the dataset needs the venv above. The `modal-base-url` secret
-overrides the `base_url` kwarg. Its value differs from the default endpoint URL, and runs without it
-got 401.
+always runs on Modal. Building the dataset needs the venv above.
+
+**Caveat on `-s EVAL_BASE_URL modal-base-url`.** That secret points to
+`slee112132--ep-glm-5-4-server.us-west.modal.direct`, a GLM-5.4 server in a different Modal workspace,
+not the Team 94 `nvidia/GLM-5.3-Flash-NVFP4` endpoint. `modal-model-key` authenticates there but got 401
+on the Team 94 URL. Every LLM run below therefore used that server, even though the records say
+`model=nvidia/GLM-5.3-Flash-NVFP4`. To use Team 94's endpoint, save a Team 94 proxy token in
+`modal-model-key` and drop the `EVAL_BASE_URL` mapping. `run.log` and `trial.json`
+(`base_url_host`) record the hostname each run actually used.
 
 To run the same task image, agent `run.sh` and verifier in local Docker (no Valkyrie), use:
 
@@ -84,7 +90,7 @@ with token usage.
 
 ### Runs
 
-All runs use model `nvidia/GLM-5.3-Flash-NVFP4` and policy `llm`, on provider `modal`.
+All runs use policy `llm` on provider `modal`, nominal model `nvidia/GLM-5.3-Flash-NVFP4`. From `94d58b4b` onward the server was actually `slee112132--ep-glm-5-4-server` (see the caveat above).
 
 | run ID | task | outcome |
 |---|---|---|
@@ -93,9 +99,10 @@ All runs use model `nvidia/GLM-5.3-Flash-NVFP4` and policy `llm`, on provider `m
 | `94d58b4b-4d62-48a3-9d4d-cdd5c8d417f8` | queue-redirect | trial **success** (intervention verified, completion, move preserved, 0 conflicts). Sandbox then hung (relay kept the log pipe open). Stopped, so no artifacts |
 | `a8c10ad4-5d98-43e8-9bdf-085b002bd261` | pre-task-move | finished, reward **1**. Booth C → (620,200) → east CHECK-IN, 5 model calls |
 | `afc415d1-28b8-4e8a-9c77-749725933d7e` | queue-redirect | finished, reward **0**. The trigger fired, but the agent planned all 3 segments from one `get_board` (seen revision 10), never re-read, and ended at the old west position. `intervention_verified=false` |
+| `fc4b4946-46b3-4c40-bbc5-a4a863fc8d2c` | queue-redirect | finished, reward **1**. First 3 segments went to the old west spot; it re-read the board (revision 15), drew a new 3-segment route east, and left CHECK-IN `untouched` |
 
 In the last three runs, auth used `Modal-Key`/`Modal-Secret` split from `modal-model-key` (probe: proxy headers 200).
-Those are n=1 per cell. The two `queue-redirect` trials split 1–1, which is not a result. Run
+Those are n=1 per cell. The three `queue-redirect` trials split 2–1 on the wrong server, which is not a result. Run
 `scripts/run_all.sh` or repeated Valkyrie runs before making claims.
 
 ### Incompatibilities found

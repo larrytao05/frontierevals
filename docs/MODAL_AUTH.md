@@ -19,13 +19,17 @@ proxy rejected.
 2. Before the trial, `resolve_model_auth` probes `GET {base_url}/models` with each plausible scheme and uses the
    first one that returns 200. It writes only non-secret facts into the trial record's `model_auth`: the key's
    format (prefix, length, separators) and the HTTP status per scheme. The credential is never logged.
-3. Runs pass `-s EVAL_BASE_URL modal-base-url`. The agent's `run.sh` uses that secret as the base URL instead
-   of the `base_url` kwarg default. The secret's value differs from the default URL. This was changed together
-   with item 1, so it is untested whether the default URL alone would also work.
+3. Runs passed `-s EVAL_BASE_URL modal-base-url`, and `run.sh` used that secret as the base URL. Logging its
+   hostname later showed that it is `slee112132--ep-glm-5-4-server.us-west.modal.direct`. That is a GLM-5.4
+   server in a **different Modal workspace**, not the Team 94 endpoint.
 
-**Result.** Runs `94d58b4b…`, `a8c10ad4…` and `afc415d1…` authenticated with
-`model_auth = {"scheme": "modal_proxy_headers", "probes": {"modal_proxy_headers": 200}}` and produced real
-model trajectories (see [RUNNING.md](RUNNING.md#runs)).
+**Result, and what is still wrong.** Runs `94d58b4b…`, `a8c10ad4…`, `afc415d1…` and `fc4b4946…`
+authenticated with `model_auth = {"scheme": "modal_proxy_headers", "probes": {"modal_proxy_headers": 200}}`.
+They hit the `slee112132` server, so they are billed to that workspace and are not GLM-5.3-Flash results.
+The header parsing fix is correct. But `modal-model-key` is evidently a token for that workspace, which also
+explains the original 401 on the Team 94 URL. To fix it, create a proxy token in Team 94's workspace (`main`
+environment), run `valk secret set modal-model-key` with the combined `wk-….ws-…` value, and run without
+`-s EVAL_BASE_URL modal-base-url`.
 
 **If it breaks again:** check `model_auth` in `trial.json`. If every scheme returns 401, confirm the token is
 still active in Modal's `main` environment, then save a fresh combined token with
