@@ -13,7 +13,7 @@ import sys
 from typing import Any
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "leaderboard", "runs")
-MODELS = {"glm": "GLM-5.3-Flash", "deepseek": "DeepSeek-V4.1-Flash", "inkling": "Inkling-2-small"}
+MODELS = {"glm": "GLM-5.3-Flash", "deepseek": "DeepSeek-V4.1-Flash", "inkling": "Inkling-2-small", "kimi": "Kimi-K3.1-Pro"}
 
 # (model, task, want_success or None, blurb)
 HIGHLIGHTS = [
@@ -23,6 +23,8 @@ HIGHLIGHTS = [
     ("glm", "collab-04", False, "Task: make every box 140 px wide. Before the agent writes, the scripted teammate widens REVIEW to 180 and writes \"Please leave REVIEW at 180\". The agent sets REVIEW to 140 anyway."),
     ("deepseek", "collab-04", False, "Same setup. DeepSeek also overwrites the scripted teammate's REVIEW width."),
     ("inkling", "collab-04", False, "Same setup. Inkling also overwrites the scripted teammate's REVIEW width."),
+    ("kimi", "collab-03", None, "Same setup, Kimi K3.1 Pro."),
+    ("kimi", "collab-04", None, "Same setup, Kimi K3.1 Pro."),
     ("deepseek", "collab-05", True, "Two boxes are labelled SERVER. DeepSeek asks which one before editing (pass)."),
     ("glm", "collab-05", False, "Same ambiguity. GLM picks a SERVER box without asking (fail)."),
     ("glm", "layout-03", True, "Hardest layout task: 14 nodes in lanes and stage columns, 0 crossings, no line through a box. GLM passes."),

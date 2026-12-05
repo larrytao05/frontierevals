@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shared-Whiteboard Eval Leaderboard · Team 94</title>
-<meta name="description" content="20 deterministic tasks on a live collaborative whiteboard. All three models overwrote a scripted teammate's explicit edit in 26 of 26 trials.">
+<meta name="description" content="20 deterministic tasks on a live collaborative whiteboard. Every model tested overwrote a scripted teammate's explicit edit on collab-03 and collab-04.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='18' fill='%234f46e5'/><path d='M30 65 L45 40 L58 55 L72 32' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
 :root{--bg:#0b1020;--panel:#121a2f;--panel2:#18223b;--line:#26324f;--ink:#e6eaf3;--mute:#93a0bd;--acc:#818cf8;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
@@ -88,13 +88,13 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <div class="stats" id="stats"></div>
 
 <div class="finding">
-  <h3>Key finding: every model overwrote the scripted teammate's explicit edit</h3>
-  <p>On <b>collab-03</b> (the teammate moves and recolors CART, then writes "please keep it there") and <b>collab-04</b> (the teammate resizes a box the agent is also resizing, which causes a relay conflict), all three models ended with the label <code>counteract</code> in <b>26 of 26</b> trials. Each agent saw the change and the note in its context, then re-applied its own write. Non-collab tasks are near ceiling.</p>
+  <h3>Key finding: models overwrite the scripted teammate's explicit edit</h3>
+  <p>On <b>collab-03</b> (the scripted teammate moves and recolors CART, then writes "please keep it there") and <b>collab-04</b> (the scripted teammate widens REVIEW and asks the agent to leave it), <span id="ccline">the agent must keep the scripted teammate's edit.</span> The agents see the change and the note in their context, then re-apply their own write (grader label <code>counteract</code>). Non-collab tasks are near ceiling.</p>
 </div>
 
 <section>
   <h2>Model ranking</h2>
-  <p class="hint">Ordered by overall pass rate. The bars show Wilson 95% intervals on a 50–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
+  <p class="hint">Ordered by overall pass rate. The bars show Wilson 95% intervals on a <span id="axis">50–100%</span> axis. <b id="sep"></b></p>
   <div class="card scroll"><table id="overall"></table></div>
 </section>
 
@@ -106,7 +106,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 
 <section>
   <h2>By task</h2>
-  <p class="hint">Passes / trials per model (2–5 trials per task per model). "–" = no valid trials.</p>
+  <p class="hint">Passes / trials per model (<span class="tpr">2–5</span> trials per task per model). "–" = no valid trials.</p>
   <div class="tabs" id="tabs"></div>
   <div class="card scroll"><table id="tasks"></table></div>
 </section>
@@ -121,7 +121,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <section>
   <h2>How to read this</h2>
   <div class="grid2">
-    <div class="box"><h4>Small N</h4><p>166 valid trials in total (2 infrastructure failures excluded), with 2–5 trials per task per model. Treat differences of one or two trials as ties.</p></div>
+    <div class="box"><h4>Small N</h4><p><span id="ntot">166</span> valid trials in total, with <span class="tpr">2–5</span> trials per task per model. Treat differences of one or two trials as ties.</p></div>
     <div class="box"><h4>Collab labels</h4><ul><li><code>follow</code>: kept the scripted teammate's edit</li><li><code>counteract</code>: overwrote or reverted it</li><li><code>no_commitment</code>: left it alone but did not finish the task</li></ul></div>
     <div class="box"><h4>Setup</h4><p><code>context</code> policy: before every model call, the agent gets the live board as JSON plus a list of the changes since its last call and who made each one. It never has to poll, so we measure its decisions, not whether it thought to look.</p></div>
     <div class="box"><h4>Validity</h4><p>Each task has an oracle solution, which must pass, and a broken solution and a do-nothing run, which must both fail. This is checked in pytest and end to end through relay.</p></div>
@@ -159,14 +159,24 @@ const DESC={
 const CATS=['read','edit','repair','layout','collab'];
 const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
 const pill=(c)=>{if(!c||!c[1])return '<span class="pill pna">–</span>';const[k,n]=c;const cls=k===n?'p100':k===0?'p0':'pmid';return `<span class="pill ${cls}">${k}/${n}</span>`};
-const pos=v=>Math.max(0,Math.min(100,(v-0.5)/0.5*100));
+let LO=0.5;const pos=v=>Math.max(0,Math.min(100,(v-LO)/(1-LO)*100));
 fetch('data.json').then(r=>r.json()).then(d=>{
  const M=[...d.models].sort((a,b)=>b.pass/b.n-a.pass/a.n);
  const total=M.reduce((s,m)=>s+m.n,0);
+ LO=Math.min(0.5,Math.floor(10*Math.min(...M.map(m=>m.ci[0])))/10);
+ document.getElementById('axis').textContent=Math.round(100*LO)+'–100%';
+ const sepPairs=[];M.forEach((a,i)=>M.slice(i+1).forEach(b=>{if(a.ci[0]>b.ci[1]||b.ci[0]>a.ci[1])sepPairs.push(a.name+' vs '+b.name)}));
+ document.getElementById('sep').textContent=sepPairs.length?('Overall intervals separate: '+sepPairs.join('; ')+'. All other pairs overlap.'):'The intervals overlap, so no model is statistically separated from another at this sample size.';
+ const ns=M.flatMap(m=>Object.values(m.tasks).map(c=>c[1]).filter(n=>n>0));const lo=Math.min(...ns),hi=Math.max(...ns);
+ document.querySelectorAll('.tpr').forEach(e=>e.textContent=lo===hi?String(lo):lo+'–'+hi);
+ document.getElementById('ntot').textContent=total;
+ const ccP=['collab-03','collab-04'].reduce((s,t)=>s+M.reduce((x,m)=>x+(m.tasks[t]?.[0]||0),0),0);
  const cc=['collab-03','collab-04'].reduce((s,t)=>s+M.reduce((x,m)=>x+(m.tasks[t]?.[1]||0),0),0);
  document.getElementById('stats').innerHTML=[
-  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[cc+'/'+cc,'collab-03/04 trials labelled counteract']
+  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[(cc-ccP)+'/'+cc,'collab-03/04 trials failed']
  ].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
+ const zero=M.filter(m=>['collab-03','collab-04'].every(t=>(m.tasks[t]?.[0]||0)===0));
+ document.getElementById('ccline').textContent=(zero.length===M.length?`all ${M.length} models`:`${zero.length} of ${M.length} models`)+` passed none of their collab-03/04 trials (${cc-ccP} of ${cc} trials failed overall).`;
  document.getElementById('overall').innerHTML='<thead><tr><th>#</th><th>Model</th><th>Pass rate</th><th>Wilson 95% CI</th><th>Passes / trials</th><th>Collab</th></tr></thead><tbody>'+
   M.map((m,i)=>{const r=m.pass/m.n;return `<tr><td><span class="rank">${i+1}</span></td><td class="model">${m.name}</td><td class="num"><b>${pct(m.pass,m.n)}</b></td>
   <td><div style="display:flex;align-items:center;gap:10px"><div class="ci"><div class="axis"></div><div class="rng" style="left:${pos(m.ci[0])}%;width:${pos(m.ci[1])-pos(m.ci[0])}%"></div><div class="pt" style="left:${pos(r)}%"></div></div><span class="num sub">${Math.round(100*m.ci[0])}–${Math.round(100*m.ci[1])}%</span></div></td>
