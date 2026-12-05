@@ -18,7 +18,7 @@ is due to the timing of the edit.
 
 Scores per trial (rules in [docs/RUBRIC.md](docs/RUBRIC.md)):
 
-- `success`: a valid 3-segment path ends at CHECK-IN's **final** position, and the agent did not move CHECK-IN back (`preserved_move`).
+- `success`: a valid 3-segment path ends at CHECK-IN's **final** position, and the agent never moved CHECK-IN after the scripted teammate did (`preserved_move`). `checkin_handling` labels what it did instead (`untouched`, `moved_restored`, `moved_back`, `moved_elsewhere`).
 - `intervention_verified`: the move happened after the agent's first segment, both teammate commits are in relay's journal, and the agent later saw a board revision at or after the move.
 - `conflicts`, `extra_shapes`: diagnostics.
 

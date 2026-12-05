@@ -5,7 +5,7 @@
 ```sh
 git submodule update --init vendor/relay          # relay @ c64a7de, unmodified
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest                                  # grader vs fixtures (14 tests)
+.venv/bin/pytest                                  # grader vs fixtures (15 tests)
 scripts/up.sh                                     # relay compose + infra/compose.override.yml, waits for /health
 .venv/bin/python -m evalenv.run_trial --variant queue-redirect --policy blind --out results/smoke
 N=3 scripts/run_all.sh                            # blind, reread, llm × both variants, then report

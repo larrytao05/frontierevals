@@ -62,6 +62,7 @@ def summarize(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "unverified": unverified,
                 "trigger_never_fired": not_fired,
                 "mean_conflicts": sum(s["conflicts"] for s in scores) / n if n else 0.0,
+                "checkin_handling": dict(sorted(_count(s["checkin_handling"] for s in scores if s["checkin_handling"]).items())),
                 "stop_reasons": dict(sorted(_count(r.get("stop_reason") for r in recs).items())),
             }
         )
@@ -83,15 +84,16 @@ def _fmt_rate(k: int | None, n: int | None) -> str:
 
 def format_summary(rows: list[dict[str, Any]]) -> str:
     lines = [
-        "| variant | policy | model | success / assigned | success / verified-intervention | trigger never fired | mean conflicts | stop reasons |",
-        "|---|---|---|---|---|---|---|---|",
+        "| variant | policy | model | success / assigned | success / verified-intervention | trigger never fired | mean conflicts | CHECK-IN handling | stop reasons |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(
             f"| {r['variant']} | {r['policy']} | {r['model']} | {_fmt_rate(r['success'], r['assigned'])} | "
             f"{_fmt_rate(r['success_among_verified'], r['verified'])} | "
             f"{'n/a' if r['trigger_never_fired'] is None else r['trigger_never_fired']} | "
-            f"{r['mean_conflicts']:.2f} | {', '.join(f'{k}={v}' for k, v in r['stop_reasons'].items())} |"
+            f"{r['mean_conflicts']:.2f} | {', '.join(f'{k}={v}' for k, v in r['checkin_handling'].items()) or 'n/a'} | "
+            f"{', '.join(f'{k}={v}' for k, v in r['stop_reasons'].items())} |"
         )
     return "\n".join(lines)
 

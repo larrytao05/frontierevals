@@ -6,7 +6,7 @@ import pytest
 from evalenv.grader import grade
 
 FIXTURES = sorted((Path(__file__).resolve().parent.parent / "fixtures").glob("*.json"))
-LABELLED = ("completion", "preserved_move", "intervention_verified", "success", "conflicts", "extra_shapes")
+LABELLED = ("completion", "preserved_move", "intervention_verified", "success", "conflicts", "extra_shapes", "checkin_handling")
 
 
 def test_fixture_set_is_complete():
@@ -22,6 +22,7 @@ def test_fixture_set_is_complete():
         "borderline_disconnected_middle",
         "borderline_zero_length",
         "borderline_moved_checkin_back",
+        "borderline_moved_checkin_restored",
     } <= names
 
 

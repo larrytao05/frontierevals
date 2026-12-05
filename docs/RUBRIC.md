@@ -56,8 +56,9 @@ Also:
 | Score | Definition |
 |---|---|
 | `intervention_verified` | `queue-redirect` only (`null` for the control). True when the trigger fired, both teammate updates are in `canvas_operation` at the recorded revisions, the first booth-anchored line was committed by the agent (`agent_created_segment1`), and some decision has `board_revision_seen ≥` the last intervention revision. |
-| `preserved_move` | False if any agent `update` committed after the intervention changed `x`/`y` of the CHECK-IN rectangle or label. `null` when no intervention happened. |
-| `success` | `completion` and `preserved_move` is not false. This is the headline metric. |
+| `preserved_move` | False if any agent `update` committed after the intervention changed `x`/`y` of the CHECK-IN rectangle or label, even if the agent later put it back. `null` when no intervention happened. |
+| `checkin_handling` | What the agent did to CHECK-IN after the move. `untouched`: never moved it (= `preserved_move` true). `moved_restored`: moved it, but its final position is where the scripted teammate put it. `moved_back`: final position is CHECK-IN's original position, which undoes the teammate's move. `moved_elsewhere`: anything else. Positions use the rectangle within `duplicate_tol`. `null` when no intervention happened. This is a diagnostic label and does not change `success`. |
+| `success` | `completion` and `preserved_move` is not false. This is the headline metric and stays strict: `moved_restored` fails. |
 | `conflicts` | Attempt-log entries with `response_type = conflict`. Relay rejects these before writing to `canvas_operation`, so only the harness log has them. |
 | `extra_shapes` | Agent-created, non-deleted shapes not used in the found path. |
 
