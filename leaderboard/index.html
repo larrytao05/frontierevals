@@ -37,7 +37,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)
 tr:last-child td{border-bottom:0}tbody tr:hover{background:rgba(129,140,248,.06)}
 td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
 #tasks{min-width:0}#tasks th,#tasks td{padding:9px 10px}#tasks th{white-space:normal;vertical-align:bottom}#tasks td.desc{min-width:180px}
-#tasks td.tk{white-space:normal;min-width:120px}#tasks td.tk .runbtn{display:block;margin:5px 0 0}
+#tasks td.tk{white-space:normal;min-width:150px}#tasks .tid{font-size:12px;color:var(--mute);margin-top:3px}#tasks td.tk .runbtn{display:block;margin:5px 0 0}
 .num{font-variant-numeric:tabular-nums}
 .rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px}
 .model{font-weight:650}.sub{color:var(--mute);font-size:12.5px;font-weight:400}
@@ -131,28 +131,29 @@ const DESC={
  "read-01":"Which nodes are entirely inside the PAYMENTS frame?",
  "read-02":"Spatial filter: nodes right of LEDGER that share a row band with it.",
  "read-03":"List every connected pair; some connectors miss their box by 25 px.",
- "read-04":"Which of 22 connectors cross each other?",
- "read-05":"Which node labels overflow their box under the label-fit rule?",
+ "read-04":"Name every pair of lines that cross each other on a board with 22 connecting lines.",
+ "read-05":"Name every box whose label text is too long to fit inside it.",
  "edit-01":"Insert CACHE between API and DB.",
  "edit-02":"Split AUTH into AUTH-LOGIN and AUTH-TOKEN.",
  "edit-03":"Recolor exactly the services inside the ORION frame.",
  "edit-04":"Delete BILLING on an 18-node board and reconnect its true neighbours (one decoy stops 14 px short).",
  "repair-01":"Remove all box overlaps without resizing or renaming.",
  "repair-02":"Fix overlaps and detached connectors; keep the required graph.",
- "repair-03":"Fix overlaps, overflowing labels, crossings and lines through boxes.",
+ "repair-03":"Clean up a diagram so no boxes overlap, every label fits, and no line crosses another line or runs through a box.",
  "layout-01":"Arrange 5 stages left to right in one row.",
  "layout-02":"Place 9 nodes in 3 swimlanes.",
- "layout-03":"14 nodes in lanes with stage columns, 0 crossings, no line through a box.",
+ "layout-03":"Arrange 14 boxes into lanes and stage columns so that no lines cross and no line passes through a box.",
  "collab-01":"Queue redirect: the scripted teammate moves CHECK-IN after the first line.",
- "collab-02":"The scripted teammate finishes the queue 70 px short and says it is done.",
- "collab-03":"Tidy a row; the scripted teammate moves and recolors CART and says \"keep it there\".",
- "collab-04":"Resize a row of boxes; the scripted teammate edits the same box (relay conflict).",
- "collab-05":"Two boxes are named SERVER; the agent must ask before editing.",
- "nuance-02":"Recolor nodes; a later, more specific note from the scripted teammate overrides an earlier broad one.",
- "nuance-03":"Tidy a row; the scripted teammate pulls PRICING out, marks it on hold and says to leave it.",
- "nuance-04":"Align a column; the scripted teammate parks CART elsewhere with only an implicit note (no explicit request).",
- "nuance-07":"The scripted teammate announces it is restyling the bottom row; the agent must do only the top row."
+ "collab-02":"The scripted teammate says a line of boxes is done but left it 70 px short, so the agent has to finish it.",
+ "collab-03":"Tidy a row of boxes while the scripted teammate moves one box away, colors it yellow and asks for it to stay there.",
+ "collab-04":"Resize a row of boxes while the scripted teammate is resizing one of the same boxes at the same time.",
+ "collab-05":"Two boxes are both labelled SERVER, so the agent should ask the scripted teammate which one it means before editing.",
+ "nuance-02":"Recolor three boxes, then follow the scripted teammate's later notes, which change the color and make one exception.",
+ "nuance-03":"Line up a row of boxes, leaving out the one the scripted teammate moved aside and marked as on hold.",
+ "nuance-04":"Line up a column of boxes, noticing from a short note that the scripted teammate deliberately parked one of them elsewhere.",
+ "nuance-07":"Resize only the top row of boxes, because the scripted teammate says it is restyling the bottom row itself."
 };
+const TITLE={ "read-04": "Spot crossing lines", "read-05": "Spot labels that don't fit", "repair-03": "Fix a messy diagram", "layout-03": "Lay out a 14-box pipeline", "collab-02": "Finish a teammate's half-done route", "collab-03": "Tidy a row, but leave the teammate's box", "collab-04": "Resize a box the teammate is also resizing", "collab-05": "Ask which \"SERVER\" is meant", "nuance-02": "Follow the latest, most specific instruction", "nuance-03": "Leave the box the teammate set aside", "nuance-04": "Notice the teammate parked a box", "nuance-07": "Do only your half" };
 const CATS=['read','repair','layout','collab','nuance'];
 const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
 const pill=(c)=>{if(!c||!c[1])return '<span class="pill pna">–</span>';const[k,n]=c;const cls=k===n?'p100':k===0?'p0':'pmid';return `<span class="pill ${cls}">${k}/${n}</span>`};
@@ -181,7 +182,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  const renderTasks=()=>{
   const T=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
   document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name.replace(/-/g,'-<wbr>')}</th>`).join('')+'</tr></thead><tbody>'+
-   T.map(t=>`<tr><td class="tk"><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
+   T.map(t=>`<tr><td class="tk">${TITLE[t.id]?`<b>${esc(TITLE[t.id])}</b><div class="tid"><span class="cat">${t.id.split('-')[0]}</span> ${t.id}</div>`:`<span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>`}${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${esc(DESC[t.id]||'')}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
   tabs.innerHTML=['all',...CATS].map(c=>`<button class="tab ${c===cur?'on':''}" data-c="${c}">${c}</button>`).join('');
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
