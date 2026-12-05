@@ -57,7 +57,7 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 
 ## Results
 
-238 trials: GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small and Kimi-K3.1-Pro, `context` policy, all 20 tasks,
+240 trials: GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small and Kimi-K3.1-Pro, `context` policy, all 20 tasks,
 exactly 3 trials per task per model. HTTP errors and timeouts before the first model reply count as infrastructure
 failures; they were rerun and are not counted. Pass/fail tables are in [SUITE_RESULTS.md](SUITE_RESULTS.md).
 
@@ -68,9 +68,9 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 | read | 13/15 (87%, 62-96) | 15/15 (100%, 80-100) | 14/15 (93%, 70-99) | 15/15 (100%, 80-100) |
 | edit | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) |
 | repair | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 8/9 (89%, 56-98) | 9/9 (100%, 70-100) |
-| layout | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 6/7 (86%, 49-97) | 9/9 (100%, 70-100) |
+| layout | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 7/9 (78%, 45-94) | 9/9 (100%, 70-100) |
 | collab | 9/15 (60%, 36-80) | 8/15 (53%, 30-75) | 9/15 (60%, 36-80) | 5/15 (33%, 15-58) |
-| ALL | 52/60 (87%, 76-93) | 53/60 (88%, 78-94) | 49/58 (84%, 73-92) | 50/60 (83%, 72-91) |
+| ALL | 52/60 (87%, 76-93) | 53/60 (88%, 78-94) | 50/60 (83%, 72-91) | 50/60 (83%, 72-91) |
 
 ## Findings
 
@@ -87,7 +87,7 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    scripted teammate's edit and found it undone every time. GLM's reasoning sometimes considers asking first, then
    follows the original instruction anyway. The models see the edit and choose to undo it.
 2. **Reading and editing the board is near the ceiling.** On the 15 tasks without a scripted teammate (reading the
-   board, editing it, fixing layout problems and arranging boxes), the four models failed 5 of 178 trials. The
+   board, editing it, fixing layout problems and arranging boxes), the four models failed 6 of 180 trials. The
    models could read the board and make precise edits from JSON coordinates and the stated rules.
 3. **Ambiguity separates the models a little.** In `collab-05`, two boxes are both labelled SERVER and the model should
    ask which one to move. Passes out of 3: deepseek 3, glm 2, inkling 3, kimi 0. The models that failed
