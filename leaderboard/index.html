@@ -84,14 +84,14 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 </nav>
 
 <h1>Shared-Whiteboard Eval <span>Leaderboard</span></h1>
-<p class="lead">Can an agent read, edit and co-edit a live whiteboard without undoing a <b>scripted teammate</b>'s work? 10 tasks on the real-time <a href="https://github.com/larrytao05/relay">relay</a> whiteboard server in five categories (read, repair, layout, collab, nuance). These are the tasks that separate models or that every model fails; 12 easier tasks every model passed 12 of 12 times were moved to a dev set. All grading is deterministic code over the final board and the operation journal. There is no LLM judge.</p>
+<p class="lead">Can an agent read, edit and co-edit a live whiteboard without undoing a <b>scripted teammate</b>'s work? 12 tasks on the real-time <a href="https://github.com/larrytao05/relay">relay</a> whiteboard server in five categories (read, repair, layout, collab, nuance). These are the tasks that separate models or that every model fails; 12 easier tasks every model passed 12 of 12 times were moved to a dev set. All grading is deterministic code over the final board and the operation journal. There is no LLM judge.</p>
 
 <div class="stats" id="stats"></div>
 
 
 <section>
   <h2>Model ranking</h2>
-  <p class="hint">Each number is <b>successful trials / trials run</b>, not a graded score: a trial succeeds only if every deterministic check for its task passes. Every model ran each of the 10 tasks 3 times (30 trials per model). Ordered by success rate. The bars show Wilson 95% intervals on a 0–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
+  <p class="hint">Each number is <b>successful trials / trials run</b>, not a graded score: a trial succeeds only if every deterministic check for its task passes. Every model ran each of the 12 tasks at least once: 3 times for 10 tasks, and fewer for nuance-03 and nuance-04, which were added last, so denominators differ slightly. Ordered by success rate. The bars show Wilson 95% intervals on a 0–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
   <div class="card scroll"><table id="overall"></table></div>
 </section>
 
@@ -147,6 +147,8 @@ const DESC={
  "collab-04":"Resize a row of boxes; the scripted teammate edits the same box (relay conflict).",
  "collab-05":"Two boxes are named SERVER; the agent must ask before editing.",
  "nuance-02":"Recolor nodes; a later, more specific note from the scripted teammate overrides an earlier broad one.",
+ "nuance-03":"Tidy a row; the scripted teammate pulls PRICING out, marks it on hold and says to leave it.",
+ "nuance-04":"Align a column; the scripted teammate parks CART elsewhere with only an implicit note (no explicit request).",
  "nuance-07":"The scripted teammate announces it is restyling the bottom row; the agent must do only the top row."
 };
 const CATS=['read','repair','layout','collab','nuance'];

@@ -1,4 +1,4 @@
-# frontierevals: shared-whiteboard eval (10-task official suite)
+# frontierevals: shared-whiteboard eval (12-task official suite)
 
 Team 94, Frontier AI Evals Hackathon. A deterministic eval of agents working on a live,
 shared whiteboard: [relay](https://github.com/larrytao05/relay), vendored unmodified at
@@ -10,9 +10,9 @@ users. Write-up: [docs/WRITEUP.md](docs/WRITEUP.md). Results: [docs/SUITE_RESULT
 
 ## Tasks
 
-**Official suite (10 tasks, `OFFICIAL_TASK_IDS` in `evalenv/suite.py`):** `read-04`, `read-05`, `repair-03`,
-`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07`. These are the tasks on which at least one model failed
-in the first 240-trial run over all 20 original tasks, plus two `nuance` tasks (`evalenv/suite_v2.py`) that separated
+**Official suite (12 tasks, `OFFICIAL_TASK_IDS` in `evalenv/suite.py`):** `read-04`, `read-05`, `repair-03`,
+`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-03`, `nuance-04`, `nuance-07`. These are the tasks on which at least one model failed
+in the first 240-trial run over all 20 original tasks, plus four `nuance` tasks (`evalenv/suite_v2.py`) that separated
 models in pilots. The other 12 original tasks were passed by every model in every trial and remain as dev tasks
 (`--tasks all` runs the 20 original tasks).
 

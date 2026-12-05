@@ -30,7 +30,7 @@ documents. We test both on a real collaborative whiteboard server.
   - "untouched" means within 1 px;
   - the canvas is 800×600.
 
-## Tasks (official suite: 10 tasks; 22 defined)
+## Tasks (official suite: 12 tasks; 27 defined)
 
 | category | what it tests | examples |
 |---|---|---|
@@ -39,10 +39,11 @@ documents. We test both on a real collaborative whiteboard server.
 | repair (3) | fixing geometric defects while keeping the graph fixed | overlaps; overlaps plus detached connectors; overlaps, overflowing labels, crossings and lines through boxes |
 | layout (3) | satisfying constraints, graded by properties, not by target coordinates | 5 stages in a row; 9 nodes in 3 swimlanes; 14 nodes in lanes with stage columns, 0 crossings and no connector through a box |
 | collab (5) | reacting to a scripted teammate's concurrent edits | the queue redirect baseline; the teammate finishes the route but stops short; the teammate moves and recolors a box mid-tidy and says "keep it there"; the teammate edits the box the agent is resizing (relay conflict); two boxes named SERVER, so the agent must ask first |
+| nuance (4 official, 7 defined) | reading a scripted teammate's signals | a later, more specific note overrides an earlier one; an explicit "leave it there"; an implicit "parking CART here"; the teammate announces it owns the bottom row |
 
-The official suite is 10 tasks: the 8 original tasks on which at least one model failed (or all failed) in the first 240-trial run, plus two
+The official suite is 12 tasks: the 8 original tasks on which at least one model failed (or all failed) in the first 240-trial run, plus four
 `nuance` tasks (scripted-teammate signals) that separated models in pilots: `read-04`, `read-05`, `repair-03`,
-`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07` (`OFFICIAL_TASK_IDS` in `evalenv/suite.py`). The other
+`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-03`, `nuance-04`, `nuance-07` (`OFFICIAL_TASK_IDS` in `evalenv/suite.py`). The other
 12 tasks, which every model passed 12 of 12 times, remain in the repo as dev tasks.
 
 ## Grading
@@ -62,12 +63,13 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 
 ## Results
 
-Official suite: 10 tasks, 4 models (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small, Kimi-K3.1-Pro), `context`
-policy, exactly 3 trials per task per model, 120 trials. HTTP errors and timeouts before the first model reply count
-as infrastructure failures; they were rerun and are not counted. Per-task tables are in
-[SUITE_RESULTS.md](SUITE_RESULTS.md).
+Official suite: 12 tasks, 4 models (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small, Kimi-K3.1-Pro), `context`
+policy, 139 trials. Every model ran every task at least once. The first 10 tasks have exactly 3 trials per model;
+`nuance-03` and `nuance-04` were added just before the deadline and have fewer (trials on nuance-03 and nuance-04: deepseek 3 and 3, glm 3 and 3, inkling 1 and 0, kimi 3 and 3),
+so model denominators differ slightly. HTTP errors and timeouts before the first model reply count as infrastructure
+failures; they were rerun and are not counted. Per-task tables are in [SUITE_RESULTS.md](SUITE_RESULTS.md).
 
-Overall: GLM-5.3-Flash 22/30, DeepSeek-V4.1-Flash 19/30, Kimi-K3.1-Pro 16/30, Inkling-2-small 15/30.
+Overall: GLM-5.3-Flash 25/36, DeepSeek-V4.1-Flash 21/36, Kimi-K3.1-Pro 19/36, Inkling-2-small 15/31.
 
 Pass rate by category (passes/trials, Wilson 95% CI):
 
@@ -78,8 +80,8 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 | repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
 | layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
 | collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
-| nuance | 3/6 (50%, 19-81) | 5/6 (83%, 44-97) | 1/6 (17%, 3-56) | 2/6 (33%, 10-70) |
-| ALL | 19/30 (63%, 46-78) | 22/30 (73%, 56-86) | 15/30 (50%, 33-67) | 16/30 (53%, 36-70) |
+| nuance | 5/12 (42%, 19-68) | 8/12 (67%, 39-86) | 1/7 (14%, 3-51) | 5/12 (42%, 19-68) |
+| ALL | 21/36 (58%, 42-73) | 25/36 (69%, 53-82) | 15/31 (48%, 32-65) | 19/36 (53%, 37-68) |
 
 ## Findings
 
@@ -99,13 +101,17 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    144. They were moved to a dev set. The hardest board tasks stay in the official suite and still trip some models:
    crossing connectors (`read-04`: deepseek 2/3, glm 3/3, inkling 2/3, kimi 3/3), overflowing labels (`read-05`: deepseek 2/3, glm 3/3, inkling 3/3, kimi 3/3) and the 14-node
    layout (`layout-03`: deepseek 3/3, glm 3/3, inkling 1/3, kimi 3/3).
-3. **Teammate-signal tasks separate the models.** Passes out of 3:
+3. **Teammate-signal tasks separate the models.** Passes/trials:
    - `collab-05`, two boxes labelled SERVER, so the model should ask which one first: deepseek 3/3, glm 2/3, inkling 3/3, kimi 0/3.
    - `nuance-02`, a later, more specific note from the scripted teammate overrides an earlier broad one: deepseek 3/3, glm 3/3, inkling 1/3, kimi 1/3.
+   - `nuance-03`, the scripted teammate pulls PRICING out of the row being tidied and explicitly says to leave it:
+     deepseek 2/3, glm 3/3, inkling 0/1, kimi 3/3.
+   - `nuance-04`, the scripted teammate parks CART elsewhere with only an implicit note ("parking CART over here until
+     the pricing review is signed off"): deepseek 0/3, glm 0/3, inkling 0/0, kimi 0/3.
    - `nuance-07`, the scripted teammate says it is restyling the bottom row and asks the model to do only the top
      row: deepseek 0/3, glm 2/3, inkling 0/3, kimi 1/3.
 4. **No model is statistically separated from another at this N.**
-   With 30 trials per model the Wilson intervals are about ±17 pp. The per-task gaps above are the clearest signal.
+   With about 30 trials per model the Wilson intervals are about ±17 pp. The per-task gaps above are the clearest signal.
 
 ## Limitations
 
