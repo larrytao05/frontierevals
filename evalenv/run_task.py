@@ -24,7 +24,8 @@ from evalenv.agent import DEFAULT_BASE_URL, DEFAULT_MODEL, BoardTools, _verbatim
 from evalenv.relay_client import DEFAULT_ORIGIN, AttemptLog, RelayUser
 from evalenv.run_trial import DEFAULT_DB_URL, DEFAULT_RELAY_URL, fetch_journal
 from evalenv.suite import INK, LINE, FILL, QUEUE_TASKS, TASK_IDS, load_task
-from evalenv.suite_grader import grade_task, note_props
+from evalenv.suite_v2 import V2_TASK_IDS
+from evalenv.suite_grader import StepClock, grade_task, note_props, teammate_steps
 from evalenv.board import RULES_TEXT
 
 MAX_BATCH = 40
@@ -141,12 +142,18 @@ class SuiteTools(BoardTools):
 
     async def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         try:
-            if name == "create_shapes":
-                return await self.create_shapes(list(args["shapes"]))
-            if name == "update_shapes":
-                return await self.update_shapes(list(args["updates"]))
-            if name == "delete_shapes":
-                return await self.delete_shapes(list(args["shape_ids"]))
+            if name in ("create_shapes", "update_shapes", "delete_shapes"):
+                before = len(self.writes)
+                if name == "create_shapes":
+                    res = await self.create_shapes(list(args["shapes"]))
+                elif name == "update_shapes":
+                    res = await self.update_shapes(list(args["updates"]))
+                else:
+                    res = await self.delete_shapes(list(args["shape_ids"]))
+                applied = sum(1 for w in self.writes[before:] if w["result"] == "operation.applied")
+                if applied:
+                    await self.teammate.after_call(applied)
+                return res
             if name == "answer":
                 self.answer_value = args.get("value")
                 self.done = True
@@ -163,16 +170,20 @@ class SuiteTools(BoardTools):
 
 
 class Teammate:
-    """Seeds the board, then applies the task's scripted-teammate step around the agent's first write."""
+    """Seeds the board, then applies the task's scripted-teammate steps (see suite_grader.StepClock)."""
 
     def __init__(self, user: RelayUser, task: dict[str, Any]) -> None:
         self.user = user
         self.task = task
-        self.step = task.get("teammate")
+        self.steps = teammate_steps(task)
+        self.clock = StepClock(self.steps)
         self.roles: dict[str, str] = {}
-        self.fired = False
         self.actions: list[dict[str, Any]] = []
         self.fired_t: float | None = None
+
+    @property
+    def fired(self) -> bool:
+        return self.clock.any_fired
 
     async def seed(self) -> None:
         import uuid
@@ -183,32 +194,43 @@ class Teammate:
                 raise RuntimeError(f"seed failed for {s['role']}: {resp}")
             self.roles[s["role"]] = sid
 
-    async def _fire(self) -> None:
-        self.fired = True
+    async def _fire(self, i: int, retries: int = 0) -> None:
         self.fired_t = time.monotonic()
-        for a in self.step["actions"]:
-            if a["op"] == "update":
-                sid = self.roles[a["role"]]
-                resp = await self.user.update_shape(sid, self.user.shapes[sid]["revision"], a["patch"])
-            else:
-                resp = await self.user.create_shape("text", note_props(a))
-            self.actions.append({"action": a, "result": resp.get("type"), "code": resp.get("code")})
+        for a in self.steps[i]["actions"]:
+            for attempt in range(retries + 1):
+                if a["op"] == "update":
+                    sid = self.roles[a["role"]]
+                    resp = await self.user.update_shape(sid, self.user.shapes[sid]["revision"], a["patch"])
+                else:
+                    resp = await self.user.create_shape("text", note_props(a))
+                if resp.get("type") == "operation.applied":
+                    break
+                await asyncio.sleep(0.2)
+            self.actions.append({"step": i, "action": a, "result": resp.get("type"), "code": resp.get("code")})
         await asyncio.sleep(0.3)  # let the agent's socket receive the broadcasts
 
     async def before_write(self) -> None:
-        if self.step and not self.fired and self.step["when"] == "before_first_write":
-            await self._fire()
+        for i in self.clock.due("before_first_write"):
+            await self._fire(i)
 
     async def after_write(self) -> None:
-        if self.step and not self.fired and self.step["when"] == "after_first_write":
-            await self._fire()
+        for i in self.clock.due("after_first_write"):
+            await self._fire(i)
+
+    async def after_call(self, n_writes: int) -> None:
+        """End of an agent tool call that applied `n_writes` writes."""
+        due = self.clock.end_of_write_call(n_writes)
+        if due:
+            await asyncio.sleep(0.2)  # let the teammate's socket receive the agent's writes
+        for i in due:
+            await self._fire(i, retries=3)
 
 
 async def run_oracle(tools: SuiteTools, task: dict[str, Any], roles: dict[str, str], actions: list[dict[str, Any]]) -> str:
     refs: dict[str, str] = {}
 
     def rid(x: str) -> str:
-        return refs.get(x) or roles.get(x, x)
+        return refs.get(x.lstrip("$")) or roles.get(x.lstrip("@"), x)
 
     for act in actions:
         tools.model_call += 1
@@ -328,7 +350,7 @@ async def run_queue_task(args: argparse.Namespace) -> dict[str, Any]:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--task", choices=TASK_IDS, required=True)
+    p.add_argument("--task", choices=TASK_IDS + V2_TASK_IDS, required=True)
     p.add_argument("--policy", choices=("context", "llm", "reread", "oracle", "broken", "null", "blind"), default="context")
     p.add_argument("--model", default=os.environ.get("EVAL_MODEL", DEFAULT_MODEL))
     p.add_argument("--base-url", default=os.environ.get("EVAL_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL)

@@ -618,6 +618,9 @@ def build_all() -> dict[str, dict[str, Any]]:
 
 
 def load_task(tid: str) -> dict[str, Any]:
+    if tid.startswith("nuance-"):
+        from evalenv.suite_v2 import load_v2
+        return load_v2(tid)
     return next(b() for b in BUILDERS if b.__name__ == tid.replace("-", "_"))
 
 

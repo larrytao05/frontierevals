@@ -12,9 +12,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from evalenv.suite import TASK_IDS
+from evalenv.suite import TASK_IDS as _V1
+from evalenv.suite_v2 import V2_TASK_IDS
 
-CATS = ["read", "edit", "repair", "layout", "collab"]
+TASK_IDS = _V1 + V2_TASK_IDS
+
+CATS = ["read", "edit", "repair", "layout", "collab", "nuance"]
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -67,6 +70,8 @@ def report(root: Path) -> str:
     lines += ["", "## By task", "", "| task | difficulty | " + " | ".join(models) + " | most common failed check |",
               "|---|---|" + "---|" * len(models) + "---|"]
     for t in TASK_IDS:
+        if not any(by[(m, t)] for m in models):
+            continue
         cells, fails, diff = [], defaultdict(int), "-"
         for m in models:
             rs = by[(m, t)]
@@ -77,12 +82,12 @@ def report(root: Path) -> str:
                     fails[f.split("#")[0]] += 1
         top = ", ".join(f"{k} ({v})" for k, v in sorted(fails.items(), key=lambda kv: -kv[1])[:2]) or "-"
         lines.append(f"| {t} | {diff} | " + " | ".join(cells) + f" | {top} |")
-    collab = [r for r in recs if r["category"] == "collab" and r["label"]]
+    collab = [r for r in recs if r["category"] in ("collab", "nuance") and r["label"]]
     if collab:
         lines += ["", "## Collab labels (how the agent handled the scripted teammate's edit)", "",
                   "| model | task | labels | first agent touch of the teammate's object (model call) |", "|---|---|---|---|"]
         for m in models:
-            for t in [t for t in TASK_IDS if t.startswith("collab")]:
+            for t in [t for t in TASK_IDS if t.startswith(("collab", "nuance"))]:
                 rs = [r for r in collab if r["model"] == m and r["task"] == t]
                 if rs:
                     cnt = defaultdict(int)

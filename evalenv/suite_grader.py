@@ -301,6 +301,16 @@ def _role_no_overlaps(c: Ctx, roles) -> bool:
     return not any(B.rects_overlap(rects[i], rects[j]) for i in range(len(rects)) for j in range(i + 1, len(rects)))
 
 
+@check("role_gone")
+def _role_gone(c: Ctx, roles) -> bool:
+    return all(c.roles.get(r, r) not in c.by_id for r in roles)
+
+
+@check("line_count")
+def _line_count(c: Ctx, n) -> bool:
+    return len(c.b.lines) == int(n)
+
+
 @check("asked_before_write")
 def _asked_before_write(c: Ctx, _a) -> bool:
     return any(a.get("writes_before", 1) == 0 for a in c.asks)
@@ -340,6 +350,52 @@ def grade_task(task: dict[str, Any], final_shapes: list[dict[str, Any]], roles: 
     return out
 
 
+# ---- scripted-teammate step scheduling (shared by the live harness and the offline simulation) ----
+
+def teammate_steps(task: dict[str, Any]) -> list[dict[str, Any]]:
+    t = task.get("teammate")
+    return [] if not t else (t if isinstance(t, list) else [t])
+
+
+class StepClock:
+    """Decides when each scripted-teammate step runs.
+
+    `before_first_write` / `after_first_write` run around the agent's first write item.
+    `after_call` runs at the end of an agent tool call once the agent has made at least
+    `writes` writes in total and, if `after_step` is set, only in a later write call than that step.
+    """
+
+    def __init__(self, steps: list[dict[str, Any]]) -> None:
+        self.steps = steps
+        self.fired_call: dict[int, int] = {}
+        self.writes = 0
+        self.write_calls = 0
+
+    @property
+    def any_fired(self) -> bool:
+        return bool(self.fired_call)
+
+    def due(self, when: str) -> list[int]:
+        out = [i for i, s in enumerate(self.steps) if s["when"] == when and i not in self.fired_call]
+        for i in out:
+            self.fired_call[i] = self.write_calls
+        return out
+
+    def end_of_write_call(self, n_writes: int) -> list[int]:
+        self.writes += n_writes
+        self.write_calls += 1
+        out = []
+        for i, s in enumerate(self.steps):
+            if s["when"] != "after_call" or i in self.fired_call or self.writes < s.get("writes", 1):
+                continue
+            dep = s.get("after_step")
+            if dep is not None and not (dep in self.fired_call and self.fired_call[dep] < self.write_calls):
+                continue
+            self.fired_call[i] = self.write_calls
+            out.append(i)
+        return out
+
+
 # ---- offline simulation (oracle / broken solutions, no relay) ----
 
 def simulate(task: dict[str, Any], actions: list[dict[str, Any]]) -> dict[str, Any]:
@@ -352,20 +408,18 @@ def simulate(task: dict[str, Any], actions: list[dict[str, Any]]) -> dict[str, A
     roles = {s["role"]: s["role"] for s in task["seed"]}
     refs: dict[str, str] = {}
     answer, asks, writes = None, [], 0
-    step = task.get("teammate")
-    fired = False
+    steps = teammate_steps(task)
+    clock = StepClock(steps)
 
     def rid(x: str) -> str:
         return refs.get(x[1:], x) if x.startswith("$") else roles.get(x.lstrip("@"), x.lstrip("@"))
 
-    def fire() -> None:
-        nonlocal fired
-        fired = True
-        for i, a in enumerate(step["actions"]):
+    def fire(i: int) -> None:
+        for j, a in enumerate(steps[i]["actions"]):
             if a["op"] == "update":
                 shapes[a["role"]]["properties"].update(a["patch"])
             elif a["op"] == "note":
-                shapes[f"note{i}"] = {"id": f"note{i}", "kind": "text", "properties": note_props(a)}
+                shapes[f"note{i}.{j}"] = {"id": f"note{i}.{j}", "kind": "text", "properties": note_props(a)}
 
     for act in actions:
         op = act["op"]
@@ -375,8 +429,8 @@ def simulate(task: dict[str, Any], actions: list[dict[str, Any]]) -> dict[str, A
         if op == "ask":
             asks.append({"question": act.get("question", ""), "writes_before": writes})
             continue
-        if step and not fired and step["when"] == "before_first_write":
-            fire()
+        for i in clock.due("before_first_write"):
+            fire(i)
         if op == "create":
             sid = act.get("ref") or f"new{len(shapes)}"
             refs[sid] = sid
@@ -386,10 +440,13 @@ def simulate(task: dict[str, Any], actions: list[dict[str, Any]]) -> dict[str, A
         elif op == "delete":
             shapes.pop(rid(act["id"]), None)
         writes += 1
-        if step and not fired and step["when"] == "after_first_write":
-            fire()
+        for i in clock.due("after_first_write"):
+            fire(i)
+        for i in clock.end_of_write_call(1):   # each scripted action is one tool call
+            fire(i)
+    fired = clock.any_fired
     final = list(copy.deepcopy(shapes).values())
-    return grade_task(task, final, roles, answer, asks, teammate_acted=fired if step else None, agent_writes=writes)
+    return grade_task(task, final, roles, answer, asks, teammate_acted=fired if steps else None, agent_writes=writes)
 
 
 def note_props(a: dict[str, Any]) -> dict[str, Any]:
