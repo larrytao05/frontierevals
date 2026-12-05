@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from evalenv.agent import DEFAULT_BASE_URL, DEFAULT_MODEL, BoardTools, run_blind, run_llm
+from evalenv.agent import DEFAULT_BASE_URL, DEFAULT_MODEL, BoardTools, resolve_model_auth, run_blind, run_llm
 from evalenv.grader import first_qualifying_line_actor, grade
 from evalenv.relay_client import DEFAULT_ORIGIN, AttemptLog, RelayUser
 from evalenv.scenario import DEFAULT_SCENARIO, VARIANTS, load_scenario
@@ -86,6 +86,8 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
     teammate = ScriptedTeammate(teammate_user, scenario, args.variant)
     stop_reason = "not_started"
     tools: BoardTools | None = None
+    client_kwargs: dict[str, Any] | None = None
+    model_auth: dict[str, Any] | None = None
     try:
         await teammate_user.signup()
         await agent_user.signup()
@@ -93,6 +95,8 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         await teammate_user.invite(canvas_id, agent_user.username)
         await agent_user.accept(canvas_id)
 
+        if args.policy != "blind":
+            client_kwargs, model_auth = await resolve_model_auth(args.base_url, os.environ.get("OPENAI_API_KEY"))
         await teammate_user.connect(canvas_id)
         await teammate.seed()
         if teammate.timing == "before_agent_connects":
@@ -105,10 +109,9 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         if args.policy == "blind":
             stop_reason = await run_blind(tools, scenario, args.variant)
         else:
-            api_key = os.environ.get("OPENAI_API_KEY")
             stop_reason = await run_llm(
-                tools, scenario, args.model, args.base_url, api_key=api_key,
-                reread=args.policy == "reread", deadline=deadline,
+                tools, scenario, args.model, args.base_url,
+                reread=args.policy == "reread", deadline=deadline, client_kwargs=client_kwargs,
             )
         await teammate.finish()
         await asyncio.sleep(args.settle_s)
@@ -122,7 +125,9 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         "variant": args.variant,
         "policy": args.policy,
         "model": args.model if args.policy != "blind" else None,
-        "base_url": args.base_url if args.policy != "blind" else None,
+        "base_url": (("redacted" if os.environ.get("EVAL_REDACT_BASE_URL") else args.base_url)
+                     if args.policy != "blind" else None),
+        "model_auth": model_auth,
         "canvas_id": canvas_id,
         "scenario": {"name": scenario.name, "prompt": scenario.prompt, "tolerances": scenario.tolerances(),
                      "tool_call_budget": scenario.tool_call_budget, "wall_clock_s": scenario.wall_clock_s},

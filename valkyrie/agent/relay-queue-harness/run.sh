@@ -11,7 +11,13 @@ fi
 if [ -z "$VARIANT" ]; then
   echo "TaskError: cannot determine variant for task $TASK_ID" > "${VALKYRIE_ERROR_PATH:-/dev/stderr}"; exit 1
 fi
-echo "task=$TASK_ID variant=$VARIANT policy=$POLICY model=$MODEL base_url=$BASE_URL" | tee "$OUT/run.log"
+# Optional: map a Valkyrie secret to EVAL_BASE_URL to override the base_url kwarg (value not logged).
+if [ -n "${EVAL_BASE_URL:-}" ]; then
+  [ "$EVAL_BASE_URL" = "$BASE_URL" ] && same=yes || same=no
+  BASE_URL="$EVAL_BASE_URL"; export EVAL_REDACT_BASE_URL=1
+  echo "base_url: from EVAL_BASE_URL secret (equals kwarg default: $same)" | tee "$OUT/run.log"
+fi
+echo "task=$TASK_ID variant=$VARIANT policy=$POLICY model=$MODEL " | tee -a "$OUT/run.log"
 bash /opt/eval/valkyrie/entrypoint.sh "$VARIANT" "$POLICY" "$MODEL" "$BASE_URL" "$OUT" 2>&1 | tee -a "$OUT/run.log"
 status=${PIPESTATUS[0]}
 if [ "$status" -ne 0 ]; then

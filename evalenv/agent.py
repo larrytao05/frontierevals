@@ -245,6 +245,43 @@ def model_client_kwargs(api_key: str | None = None) -> dict[str, Any]:
     return {"api_key": key or "unused", "default_headers": headers}
 
 
+def _key_shape(key: str) -> dict[str, Any]:
+    """Non-secret description of a credential's format, for debugging auth failures."""
+    k = key.strip()
+    prefix = k[:3] if k[:3] in ("wk-", "ws-", "sk-", "ak-", "as-") else ("{" if k.startswith("{") else "other")
+    return {"present": bool(k), "length": len(k), "prefix": prefix, "has_colon": ":" in k,
+            "has_whitespace": any(c.isspace() for c in k)}
+
+
+async def resolve_model_auth(base_url: str, api_key: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Probe `GET {base_url}/models` with each plausible auth scheme and pick the first that works.
+
+    Returns (AsyncOpenAI kwargs, info). `info` records only non-secret facts: the key's format
+    and the HTTP status per scheme.
+    """
+    import httpx
+
+    key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
+    candidates: list[tuple[str, dict[str, Any]]] = []
+    proxy = model_client_kwargs(key)
+    if proxy["default_headers"]:
+        candidates.append(("modal_proxy_headers", proxy))
+    candidates.append(("bearer", {"api_key": key or "unused", "default_headers": {}}))
+    info: dict[str, Any] = {"key_shape": _key_shape(key), "probes": {}, "scheme": None}
+    async with httpx.AsyncClient(timeout=60) as http:
+        for name, kwargs in candidates:
+            headers = {"Authorization": f"Bearer {kwargs['api_key']}", **kwargs["default_headers"]}
+            try:
+                resp = await http.get(base_url.rstrip("/") + "/models", headers=headers)
+                info["probes"][name] = resp.status_code
+                if resp.status_code < 400:
+                    info["scheme"] = name
+                    return kwargs, info
+            except httpx.HTTPError as exc:
+                info["probes"][name] = f"{type(exc).__name__}"
+    return candidates[0][1], info
+
+
 # ---- policies -------------------------------------------------------------------
 
 
@@ -278,11 +315,12 @@ async def run_llm(
     reread: bool = False,
     deadline: float | None = None,
     temperature: float = 0.0,
+    client_kwargs: dict[str, Any] | None = None,
 ) -> str:
     """Tool-calling loop. Returns the stop reason: done | budget | timeout | model_error."""
     from openai import AsyncOpenAI
 
-    client = AsyncOpenAI(base_url=base_url, **model_client_kwargs(api_key))
+    client = AsyncOpenAI(base_url=base_url, **(client_kwargs or model_client_kwargs(api_key)))
     deadline = deadline or (time.monotonic() + scenario.wall_clock_s)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
