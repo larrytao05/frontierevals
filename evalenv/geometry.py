@@ -57,3 +57,24 @@ def same_segment(a: Segment, b: Segment, tol: float) -> bool:
     a1, a2 = (a[0], a[1]), (a[2], a[3])
     b1, b2 = (b[0], b[1]), (b[2], b[3])
     return (close(a1, b1) and close(a2, b2)) or (close(a1, b2) and close(a2, b1))
+
+
+def segment_intersects_rect(seg: Segment, rect: Rect) -> bool:
+    """True if any part of the segment lies inside or on the rectangle (Liang-Barsky clipping)."""
+    x, y, w, h = rect
+    x1, y1, x2, y2 = seg
+    dx, dy = x2 - x1, y2 - y1
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x1 - x), (dx, x + w - x1), (-dy, y1 - y), (dy, y + h - y1)):
+        if p == 0:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True

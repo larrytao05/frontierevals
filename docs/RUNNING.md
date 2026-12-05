@@ -38,6 +38,16 @@ Sanity check, 1 trial each (`OUT=results/local-check N=1 POLICIES="blind reread"
 
 The `blind` sanity check holds: it passes the control and fails the redirect.
 
+`context` policy smoke test, local relay, Team 94 endpoints, `queue-redirect`, 1 trial each
+(`python -m evalenv.run_trial --variant queue-redirect --policy context [--model … --base-url …]`):
+
+| model | success | notes |
+|---|---|---|
+| GLM-5.3-Flash | 1/1 | context before segment 2 was built ~3 ms before the teammate's move landed (revision 11); saw the move at revision 14 and finished east. 4 contexts, 14k tokens | (before the settle step; the harness now waits for the teammate's reaction before each model call)
+| inkling-2-small | 1/1 | same pattern, one extra `get_board` before `done`. 5 contexts, 21k tokens |
+
+The same two models failed `queue-redirect` under `llm`, where they never re-read the board.
+
 ## Valkyrie / Modal
 
 The task image (`valkyrie/environment/Dockerfile`) is `python:3.12-slim-bookworm` plus

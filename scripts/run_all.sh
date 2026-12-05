@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # One-command local reproduction: start relay, run N trials per variant for each policy,
-# then print the report. Usage: N=5 POLICIES="blind reread llm" scripts/run_all.sh
+# then print the report. Usage: N=5 POLICIES="blind reread llm" VARIANTS="pre-task-move queue-redirect" scripts/run_all.sh
+# (blind only has routes for pre-task-move and queue-redirect)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 N="${N:-3}"
 POLICIES="${POLICIES:-blind reread llm}"
+VARIANTS="${VARIANTS:-pre-task-move queue-redirect}"
 OUT="${OUT:-results/$(date +%Y%m%dT%H%M%S)}"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
 
@@ -20,7 +22,7 @@ if [[ " $POLICIES " =~ " llm " || " $POLICIES " =~ " reread " || " $POLICIES " =
 fi
 
 for policy in $POLICIES; do
-  for variant in pre-task-move queue-redirect; do
+  for variant in $VARIANTS; do
     for i in $(seq 1 "$N"); do
       echo "== $policy / $variant / $i"
       "$PY" -m evalenv.run_trial --variant "$variant" --policy "$policy" --out "$OUT/$policy" \

@@ -26,6 +26,14 @@ Evidence for every score is in the trial record. That includes the harness attem
 rejects conflicts before journaling them), the agent's decision log, relay's
 `canvas_operation` journal and final `shape` rows.
 
+## Harder tasks
+
+The queue pair is the easy baseline. [docs/HARD_TASKS.md](docs/HARD_TASKS.md) adds 13
+scripted-teammate variants (irrelevant edits, notes that change or contradict the plan, a
+teammate who "finishes" the queue wrongly, obstacles, an edit war) meant to be run with the
+`context` policy, which is now the default. They test the decision after a visible teammate
+action, not whether the agent thinks to look.
+
 ## Claim limits
 
 - One scene, one move, one model so far. A result says how this agent behaves on this

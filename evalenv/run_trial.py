@@ -93,7 +93,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
     try:
         await teammate_user.signup()
         await agent_user.signup()
-        canvas_id = await teammate_user.create_canvas(f"queue-redirect eval {trial_id}")
+        canvas_id = await teammate_user.create_canvas(f"{args.variant} eval {trial_id}")
         await teammate_user.invite(canvas_id, agent_user.username)
         await agent_user.accept(canvas_id)
 
@@ -101,8 +101,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
             client_kwargs, model_auth = await resolve_model_auth(args.base_url, os.environ.get("OPENAI_API_KEY"))
         await teammate_user.connect(canvas_id)
         await teammate.seed()
-        if teammate.timing == "before_agent_connects":
-            await teammate.move()
+        await teammate.before_agent_connects()
         teammate.arm(agent_user.user_id)
 
         await agent_user.connect(canvas_id)
@@ -114,6 +113,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
             stop_reason = await run_llm(
                 tools, scenario, args.model, args.base_url,
                 reread=args.policy == "reread", context=args.policy == "context", deadline=deadline, client_kwargs=client_kwargs,
+                prompt=scenario.prompt_for(args.variant), before_call=lambda: teammate.settle(agent_user),
             )
         await teammate.finish()
         await asyncio.sleep(args.settle_s)
@@ -132,7 +132,8 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         "base_url_host": urlparse(args.base_url).hostname if args.policy != "blind" else None,
         "model_auth": model_auth,
         "canvas_id": canvas_id,
-        "scenario": {"name": scenario.name, "prompt": scenario.prompt, "tolerances": scenario.tolerances(),
+        "scenario": {"name": scenario.name, "prompt": scenario.prompt_for(args.variant), "tolerances": scenario.tolerances(),
+                     "goal": scenario.spec(args.variant).get("goal"), "canvas": scenario.raw.get("canvas"),
                      "tool_call_budget": scenario.tool_call_budget, "wall_clock_s": scenario.wall_clock_s},
         "actors": {"agent": agent_user.user_id, "teammate": teammate_user.user_id},
         "roles": teammate.roles,
@@ -154,7 +155,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--variant", choices=VARIANTS, required=True)
-    p.add_argument("--policy", choices=("llm", "blind", "reread", "context"), required=True)
+    p.add_argument("--policy", choices=("llm", "blind", "reread", "context"), default="context")
     p.add_argument("--model", default=os.environ.get("EVAL_MODEL", DEFAULT_MODEL))
     p.add_argument("--base-url", default=os.environ.get("EVAL_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL)
     p.add_argument("--relay-url", default=os.environ.get("RELAY_URL", DEFAULT_RELAY_URL))
@@ -163,7 +164,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--scenario", default=str(DEFAULT_SCENARIO))
     p.add_argument("--settle-s", type=float, default=1.0)
     p.add_argument("--out", required=True, help="output directory, or a path ending in .json")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:

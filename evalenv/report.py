@@ -41,7 +41,7 @@ def summarize(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         scores = [grade(r) for r in recs]
         n = len(recs)
         successes = sum(s["success"] for s in scores)
-        if variant == "queue-redirect":
+        if any(s["intervention_verified"] is not None for s in scores):
             verified = [s for s in scores if s["intervention_verified"]]
             v_succ = sum(s["success"] for s in verified)
             not_fired = sum(1 for r in recs if not r.get("trigger_fired"))
@@ -132,8 +132,6 @@ def agreement(records: list[dict[str, Any]], labels_csv: str | Path, key_csv: st
                 continue
             blind = _parse_label(row[field])
             ours = scores[field]
-            if field == "intervention_verified" and rec["variant"] != "queue-redirect":
-                ours = None
             per_field[field][1] += 1
             if blind == ours:
                 per_field[field][0] += 1

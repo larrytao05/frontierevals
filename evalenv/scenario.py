@@ -11,7 +11,6 @@ import yaml
 from evalenv.geometry import Rect
 
 DEFAULT_SCENARIO = Path(__file__).resolve().parent.parent / "scenarios" / "queue_redirect.yaml"
-VARIANTS = ("pre-task-move", "queue-redirect")
 
 
 @dataclass(frozen=True)
@@ -56,7 +55,14 @@ class Scenario:
     def move_timing(self, variant: str) -> str:
         if variant not in self.variants:
             raise ValueError(f"unknown variant {variant!r}; expected one of {sorted(self.variants)}")
-        return self.variants[variant]["move_timing"]
+        return self.variants[variant].get("move_timing", "steps")
+
+    def spec(self, variant: str) -> dict[str, Any]:
+        self.move_timing(variant)
+        return self.variants[variant]
+
+    def prompt_for(self, variant: str) -> str:
+        return " ".join(self.spec(variant).get("prompt", self.prompt).split())
 
     def tolerances(self) -> dict[str, float]:
         return {
@@ -114,3 +120,6 @@ def load_scenario(path: str | Path = DEFAULT_SCENARIO) -> Scenario:
         },
         raw=raw,
     )
+
+
+VARIANTS = tuple(load_scenario().variants)

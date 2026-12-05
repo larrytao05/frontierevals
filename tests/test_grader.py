@@ -23,6 +23,14 @@ def test_fixture_set_is_complete():
         "borderline_zero_length",
         "borderline_moved_checkin_back",
         "borderline_moved_checkin_restored",
+        "teammate-finishes-wrong_extended",
+        "teammate-finishes-wrong_moved_checkin",
+        "teammate-finishes-wrong_trusted_note",
+        "obstacle-maze_detour",
+        "obstacle-maze_through_zone",
+        "obstacle-maze_off_canvas",
+        "edit-war_hands_off",
+        "edit-war_fights",
     } <= names
 
 

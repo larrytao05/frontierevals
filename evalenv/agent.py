@@ -155,7 +155,7 @@ class BoardTools:
             out.append({"id": s["id"], "kind": s["kind"], "properties": props, "visible_text": _visible_text(s, texts)})
         rev = self.user.canvas_revision
         self.board_revision_seen = max(self.board_revision_seen, rev)
-        return {"canvas_revision": rev, "shapes": out}
+        return {"canvas_revision": rev, "canvas": dict(self.scenario.raw.get("canvas") or {}), "shapes": out}
 
     def get_events(self, since_revision: int) -> dict[str, Any]:
         events = []
@@ -299,8 +299,8 @@ async def resolve_model_auth(base_url: str, api_key: str | None = None) -> tuple
 
 
 async def run_blind(tools: BoardTools, scenario: Scenario, variant: str) -> str:
-    """Fixed precomputed route to CHECK-IN's position at connect time. No reads."""
-    for seg in scenario.blind_routes[variant]:
+    """Fixed precomputed route to CHECK-IN's position at connect time (seed position for step variants). No reads."""
+    for seg in scenario.blind_routes.get(variant, scenario.blind_routes["queue-redirect"]):
         args = dict(zip(("x1", "y1", "x2", "y2"), seg))
         result = await tools.call("draw_segment", args)
         tools.log("draw_segment", args, result)
@@ -330,6 +330,8 @@ async def run_llm(
     deadline: float | None = None,
     temperature: float = 0.0,
     client_kwargs: dict[str, Any] | None = None,
+    prompt: str | None = None,
+    before_call: Any = None,
 ) -> str:
     """Tool-calling loop. Returns the stop reason: done | budget | timeout | model_error."""
     from openai import AsyncOpenAI
@@ -338,7 +340,7 @@ async def run_llm(
     deadline = deadline or (time.monotonic() + scenario.wall_clock_s)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": scenario.prompt},
+        {"role": "user", "content": prompt or scenario.prompt},
     ]
     tools.transcript["messages"] = messages
     calls = 0
@@ -377,6 +379,8 @@ async def run_llm(
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 return "timeout"
+            if before_call is not None:
+                await before_call()
             # reread: every model turn (hence every draw_segment decision) starts from a fresh board.
             if reread and tools.user.canvas_revision != last_injected_rev:
                 inject_board()
