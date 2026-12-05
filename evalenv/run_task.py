@@ -254,13 +254,23 @@ async def run_suite_task(args: argparse.Namespace) -> dict[str, Any]:
         canvas_id = await tm_user.create_canvas(f"{args.task} eval {trial_id}")
         await tm_user.invite(canvas_id, ag_user.username)
         await ag_user.accept(canvas_id)
+        if args.viewer:
+            vname, vpass = args.viewer.split(":", 1)
+            viewer = RelayUser(args.relay_url, vname, vpass, "viewer", AttemptLog(), args.origin)
+            try:
+                await viewer.login()
+            except Exception:
+                await viewer.signup()
+            await tm_user.invite(canvas_id, vname)
+            await viewer.accept(canvas_id)
+            print(f"viewer canvas: {canvas_id}", file=sys.stderr, flush=True)
         client_kwargs = None
         if llm:
             client_kwargs, model_auth = await resolve_model_auth(args.base_url, os.environ.get("OPENAI_API_KEY"))
         await tm_user.connect(canvas_id)
         await teammate.seed()
         await ag_user.connect(canvas_id)
-        await asyncio.sleep(0.2)
+        await asyncio.sleep(0.2 + args.start_delay)
         tools = SuiteTools(ag_user, scenario, log.t0, task, teammate)
         if args.policy == "oracle":
             stop_reason = await run_oracle(tools, task, teammate.roles, task["oracle"])
@@ -326,6 +336,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--db-url", default=os.environ.get("DATABASE_URL", DEFAULT_DB_URL))
     p.add_argument("--origin", default=os.environ.get("RELAY_ORIGIN", DEFAULT_ORIGIN))
     p.add_argument("--settle-s", type=float, default=0.5)
+    p.add_argument("--viewer", help="USER:PASS of a relay user to invite as an observer (for demos)")
+    p.add_argument("--start-delay", type=float, default=0.0, help="seconds to wait after seeding (for demos)")
     p.add_argument("--out", required=True, help="output directory, or a path ending in .json")
     return p.parse_args(argv)
 
