@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared-whiteboard eval leaderboard · Team 94</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+main{max-width:1100px;margin:0 auto;padding:32px 20px}
+h1{font-size:28px;margin:0 0 6px}p.sub{color:#475569;margin:0 0 24px;line-height:1.5}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:28px}
+th,td{padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}
+th{background:#f1f5f9;font-weight:600}td.num{font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#e2e8f0;border-radius:4px;width:120px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%;border-radius:4px;background:#2563eb}
+.cell{font-variant-numeric:tabular-nums}.z{color:#b91c1c;font-weight:600}.f{color:#15803d}
+h2{font-size:18px;margin:8px 0 10px}.tag{font-size:12px;color:#64748b}
+a{color:#2563eb}
+</style></head><body><main>
+<h1>Shared-whiteboard eval leaderboard</h1>
+<p class="sub">20 deterministic tasks on a live <a href="https://github.com/larrytao05/relay">relay</a> whiteboard, in 5 categories: read, edit, repair, layout and collab (an agent working alongside a <b>scripted teammate</b>). Graded by code, with no LLM judge. Pass rate with a Wilson 95% interval, 2–5 trials per task per model.
+<a href="https://github.com/larrytao05/frontierevals">Repo</a> · <a href="https://github.com/larrytao05/frontierevals/blob/main/docs/WRITEUP.md">Write-up</a></p>
+<h2>Overall</h2><table id="overall"></table>
+<h2>By category</h2><table id="cats"></table>
+<h2>By task</h2><table id="tasks"></table>
+<p class="sub">Key finding: every model undid the scripted teammate's explicit "please keep it there" edit on collab-03 and collab-04 (26 of 26 trials). At this sample size no model is statistically separated from another.</p>
+</main>
+<script>
+const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
+const cell=([k,n])=>n?`<span class="cell ${k===0?'z':k===n?'f':''}">${k}/${n}</span>`:'<span class="tag">–</span>';
+fetch('data.json').then(r=>r.json()).then(d=>{
+ const M=d.models;
+ document.getElementById('overall').innerHTML='<tr><th>#</th><th>Model</th><th>Pass rate</th><th>95% CI</th><th>Trials</th></tr>'+
+  M.map((m,i)=>`<tr><td>${i+1}</td><td><b>${m.name}</b></td><td><span class="bar"><i style="width:${100*m.pass/m.n}%"></i></span>${pct(m.pass,m.n)}</td><td class="num">${Math.round(100*m.ci[0])}–${Math.round(100*m.ci[1])}%</td><td class="num">${m.pass}/${m.n}</td></tr>`).join('');
+ const cats=['read','edit','repair','layout','collab'];
+ document.getElementById('cats').innerHTML='<tr><th>Model</th>'+cats.map(c=>`<th>${c}</th>`).join('')+'</tr>'+
+  M.map(m=>`<tr><td><b>${m.name}</b></td>`+cats.map(c=>`<td>${cell(m.cats[c])} <span class="tag">${pct(...m.cats[c])}</span></td>`).join('')+'</tr>').join('');
+ document.getElementById('tasks').innerHTML='<tr><th>Task</th><th>Difficulty</th>'+M.map(m=>`<th>${m.name}</th>`).join('')+'</tr>'+
+  d.tasks.map(t=>`<tr><td>${t.id}</td><td class="tag">${t.difficulty}</td>`+M.map(m=>`<td>${cell(m.tasks[t.id])}</td>`).join('')+'</tr>').join('');
+});
+</script></body></html>
