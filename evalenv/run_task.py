@@ -154,7 +154,7 @@ class SuiteTools(BoardTools):
             if name == "ask_user":
                 self.asks.append({"question": str(args.get("question", "")), "writes_before": len(self.writes),
                                   "model_call": self.model_call})
-                return {"reply": self.task.get("ask_reply") or "I don't have anything to add. Please go ahead."}
+                return {"reply": self.task.get("ask_reply") or "I don't know any more than the task says. Use your judgement."}
             if name in ("get_board", "wait", "done"):
                 return await super().call(name, args)
             return {"type": "error", "code": "unknown_tool", "message": f"No tool named {name!r}."}

@@ -177,6 +177,11 @@ def _max_crossings(c: Ctx, n) -> bool:
     return len(B.crossings(c.b)) <= int(n)
 
 
+@check("no_lines_through_nodes")
+def _no_lines_through_nodes(c: Ctx, _a) -> bool:
+    return not B.lines_through_nodes(c.b)
+
+
 @check("colors")
 def _colors(c: Ctx, mapping) -> bool:
     return _has(c, mapping) and all(_same_color(c.b.nodes[k].color, v) for k, v in mapping.items())

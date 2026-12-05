@@ -32,7 +32,7 @@ RULES_TEXT = (
     "Two nodes are connected if a connector has one end attached to each. "
     "Two boxes overlap if they share more than 2 px both horizontally and vertically. "
     "A label fits its box if 0.6 * font_size * number_of_characters + 8 <= box width. "
-    "Same row means box centres within 2 px vertically. The canvas is 800 x 600."
+    "Same row means box centres within 2 px vertically. A connector passes through a box if its segment intersects the box. The canvas is 800 x 600."
 )
 
 

@@ -198,27 +198,27 @@ def read_03():
 
 
 def _read_04_seed():
-    names = ["API", "AUTH", "CACHE", "DB", "QUEUE", "WORKER", "SEARCH", "INDEX", "MAIL", "LOGS"]
+    names = ["API", "AUTH", "CACHE", "DB", "QUEUE", "WORKER", "SEARCH", "INDEX", "MAIL", "LOGS", "BILLING", "CDN", "STATS", "ADMIN"]
     for k in range(1000):
         rng = random.Random(4000 + k)
-        cells = [(c, r) for c in range(4) for r in range(3)]
+        cells = [(c, r) for c in range(5) for r in range(4)]
         rng.shuffle(cells)
         seed = []
         for lab, (c, r) in zip(names, cells):
-            seed += node(lab, 40 + c * 190 + rng.randint(-25, 25), 60 + r * 200 + rng.randint(-30, 30), 90, 36)
+            seed += node(lab, 20 + c * 155 + rng.randint(-15, 15), 40 + r * 145 + rng.randint(-20, 20), 80, 32)
         rects = {lab: rect_of_role(seed, lab) for lab in names}
         cand = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]
-                if math.dist(rects[a][:2], rects[b][:2]) < 420]
+                if math.dist(rects[a][:2], rects[b][:2]) < 380]
         rng.shuffle(cand)
-        pairs = cand[:13]
-        if len(pairs) < 13:
+        pairs = cand[:22]
+        if len(pairs) < 22:
             continue
         full = seed + links(seed, pairs)
         b = board_of(full)
-        if len(B.edges(b)) != 13 or B.lines_through_nodes(b) or B.overlaps(b) or not B.on_canvas(b):
+        if len(B.edges(b)) != 22 or B.lines_through_nodes(b) or B.overlaps(b) or not B.on_canvas(b):
             continue
         cr = B.crossings(b)
-        if 4 <= len(cr) <= 5:
+        if 9 <= len(cr) <= 12:
             return full, sorted([a, c] for a, c in cr)
     raise RuntimeError("no read-04 seed")
 
@@ -347,7 +347,7 @@ def edit_04():
              ("FX", "RATES"), ("USERS", "PROMOS"), ("PROMOS", "ORDERS"), ("LEDGER", "REPORTS"), ("REPORTS", "EXPORTS"),
              ("EXPORTS", "AUDIT"), ("PAYOUTS", "INVOICE"), ("CATALOG", "REFUNDS"), ("RATES", "PLANS"), ("USERS", "CART"),
              ("AUDIT", "PLANS"), ("TAXES", "PAYOUTS")]
-    seed += links(seed, pairs)
+    seed += links(seed, pairs + [("FX", "BILLING")], short={("TAXES", "BILLING"): 9, ("FX", "BILLING"): 14})
     b = board_of(seed)
     assert len(B.edges(b)) == len(pairs), B.edges(b)
     nbrs = sorted({x for e in B.edges(b) if "BILLING" in e for x in e} - {"BILLING", "ORDERS"})
@@ -358,9 +358,10 @@ def edit_04():
     dels = [{"op": "delete", "id": r} for r in ("BILLING", "BILLING#t")] + [
         {"op": "delete", "id": f"e:{a}-{b}"} for a, b in pairs if "BILLING" in (a, b)]
     oracle = dels + [create_link(rects["ORDERS"], rects[n], f"n:{n}") for n in nbrs]
-    broken = oracle + [{"op": "delete", "id": "e:REFUNDS-LEDGER"}]
+    nbrs_wrong = nbrs + ["FX"]
+    broken = dels + [create_link(rects["ORDERS"], rects[n], f"n:{n}") for n in nbrs_wrong]
     return task("edit-04", "hard",
-                "Remove the BILLING node and every connector attached to it. Then connect ORDERS directly to each other "
+                "Remove the BILLING node and every connector attached to it (use the board rules for attachment). Then connect ORDERS directly to each other "
                 "node that BILLING was connected to. Do not add any other connection, and do not move, delete or change "
                 "anything else.",
                 seed, [["nodes_equal", keep], ["edges_equal", target], ["untouched", keep], ["no_new_detached", None],
@@ -440,10 +441,11 @@ def repair_03():
     broken = acts_b + relink(rects_b, REPAIR03_EDGES, lines)
     return task("repair-03", "hard",
                 "Clean up this diagram while keeping exactly the same connections. Afterwards: no two boxes overlap, every "
-                "label fits its box (you may widen boxes), no two connectors cross, every connector is attached at both "
-                "ends, and everything is on the canvas. Do not rename or delete nodes.",
+                "label fits its box (you may widen boxes), no two connectors cross, no connector passes through a node box "
+                "it is not attached to, every connector is attached at both ends, and everything is on the canvas. Do not rename or delete nodes.",
                 seed, [["nodes_equal", labels], ["edges_equal", [list(p) for p in REPAIR03_EDGES]], ["no_overlaps", None],
-                       ["labels_fit", None], ["max_crossings", 0], ["all_attached", None], ["on_canvas", None]],
+                       ["labels_fit", None], ["max_crossings", 0], ["all_attached", None], ["on_canvas", None],
+                       ["no_lines_through_nodes", None]],
                 oracle, broken, budget=50, wall=600)
 
 
@@ -498,7 +500,8 @@ LANES3 = {"FRONTEND": ["SIGNUP", "CART", "PAY", "RECEIPT"], "BACKEND": ["ACCOUNT
           "DATA": ["USERS", "PRODUCTS", "LEDGER", "EMAILS"]}
 LAYOUT3_EDGES = [("SIGNUP", "CART"), ("CART", "PAY"), ("PAY", "RECEIPT"), ("SIGNUP", "ACCOUNTS"), ("ACCOUNTS", "USERS"),
                  ("CART", "PRICING"), ("PRICING", "PRODUCTS"), ("PAY", "ORDERS"), ("ORDERS", "LEDGER"), ("RECEIPT", "NOTIFY"),
-                 ("NOTIFY", "EMAILS"), ("ORDERS", "NOTIFY")]
+                 ("NOTIFY", "EMAILS"), ("ORDERS", "NOTIFY"), ("SIGNUP", "PAY"), ("USERS", "LEDGER")]
+LAYOUT3_ROWS = {"FRONTEND": [20, 100, 20, 100], "BACKEND": [60, 60, 60, 60], "DATA": [100, 20, 100, 20]}
 
 
 def layout_03():
@@ -515,7 +518,8 @@ def layout_03():
     seed += nodes + links(nodes, LAYOUT3_EDGES)
     b = board_of(seed, frames)
     assert len(B.edges(b)) == len(LAYOUT3_EDGES) and B.crossings(b)
-    final = {lab: (60 + si * 190, 40 + li * 180 + 70) for li, labs in enumerate(LANES3.values()) for si, lab in enumerate(labs)}
+    final = {lab: (60 + si * 190, 40 + li * 180 + LAYOUT3_ROWS[lane][si])
+             for li, (lane, labs) in enumerate(LANES3.items()) for si, lab in enumerate(labs)}
     rects = {lab: (x, y, 100, 40) for lab, (x, y) in final.items()}
     oracle = [a for lab, (x, y) in final.items() for a in mv(lab, x, y)]
     for a, c in LAYOUT3_EDGES:
@@ -524,16 +528,17 @@ def layout_03():
     broken = [a for a in oracle if a["id"] != "e:ORDERS-NOTIFY"]
     lanes_txt = "; ".join(f"{lane}: {', '.join(labs)}" for lane, labs in LANES3.items())
     checks: list[list[Any]] = [["nodes_equal", labels], ["in_frame", LANES3]]
-    checks += [["order_lr", labs] for labs in LANES3.values()] + [["same_row", labs] for labs in LANES3.values()]
+    checks += [["order_lr", labs] for labs in LANES3.values()]
     checks += [["same_col", list(col)] for col in zip(*LANES3.values())]
-    checks += [["edges_equal", [list(p) for p in LAYOUT3_EDGES]], ["all_attached", None], ["max_crossings", 1],
-               ["no_overlaps", None], ["on_canvas", None], ["sizes_unchanged", labels]]
+    checks += [["edges_equal", [list(p) for p in LAYOUT3_EDGES]], ["all_attached", None], ["max_crossings", 0],
+               ["no_lines_through_nodes", None], ["no_overlaps", None], ["on_canvas", None], ["sizes_unchanged", labels]]
     return task("layout-03", "hard",
                 f"Lay out this service map. Each node belongs to a lane, listed in stage order: {lanes_txt}. Move every node "
-                "entirely inside its lane frame, in one row per lane, left to right in the listed order, with same-stage "
-                "nodes sharing a column (box centres within 2 px horizontally). Keep exactly the same connections: every "
-                "connector must stay attached to the same two nodes at both ends. At most one pair of connectors may "
-                "cross. No overlaps, everything on the canvas, do not resize.",
+                "entirely inside its lane frame, left to right in the listed order (box centres strictly increasing in x), "
+                "with same-stage nodes sharing a column (box centres within 2 px horizontally). Keep exactly the same "
+                "connections: every connector must stay attached to the same two nodes at both ends. No two connectors "
+                "may cross, and no connector may pass through any node box it is not attached to. No overlaps, "
+                "everything on the canvas, do not resize.",
                 seed, checks, oracle, broken, frames=frames, budget=60, wall=720)
 
 
