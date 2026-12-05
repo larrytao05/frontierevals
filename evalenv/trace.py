@@ -73,11 +73,21 @@ def render_html(record: dict[str, Any]) -> str:
     who = {agent: "agent", teammate: "scripted teammate"}
     ids = agent_shape_ids(record)
     frames = replay(record)
-    revs = [f["revision"] for f in frames]
+    # Collapse the scripted teammate's initial creates into one "seeded" frame.
+    n_seed = 0
+    for f in frames[1:]:
+        if f["op"]["actor_id"] != teammate or f["op"]["kind"] != "create":
+            break
+        n_seed += 1
+    if n_seed > 1:
+        frames[n_seed]["seeded"] = n_seed
+        frames = [frames[0]] + frames[n_seed:]
     seen_by: dict[int, list[int]] = {}
     for d in record.get("decisions", []):
-        frame_rev = max((r for r in revs if r <= d["board_revision_seen"]), default=0)
+        frame_rev = max((f["revision"] for f in frames if f["revision"] <= d["board_revision_seen"]), default=0)
         seen_by.setdefault(frame_rev, []).append(d["seq"])
+    if 0 not in seen_by:
+        frames = frames[1:]
     scores = record.get("scores", {})
     esc = html.escape
     out = [
@@ -101,13 +111,14 @@ def render_html(record: dict[str, Any]) -> str:
     ]
     for f in frames:
         op = f["op"]
-        cap = "r0 empty board" if op is None else (
+        cap = "r0 empty board" if op is None else (f"r{op['canvas_revision']} · scripted teammate seeded the board ({f['seeded']} creates)" if f.get("seeded") else
+            
             f"r{op['canvas_revision']} · {esc(who.get(op['actor_id'], op['actor_id']))} {esc(op['kind'])} "
             f"{esc(roles.get(op['shape_id'], 'agent shape' if op['shape_id'] in ids else op['shape_id'][-6:]))}")
         seen = seen_by.get(f["revision"])
         seen_txt = f"<br>seen by decisions {', '.join(map(str, seen))}" if seen else ""
         out.append(f"<div class='frame{' seen' if seen else ''}'><div>{cap}{seen_txt}</div>"
-                   f"{board_svg(f['shapes'], ids, highlight=op['shape_id'] if op else None)}</div>")
+                   f"{board_svg(f['shapes'], ids, highlight=op['shape_id'] if op and not f.get('seeded') else None)}</div>")
     out.append("</div>")
     out.append("<h2>Agent decisions</h2><table><tr><th>seq</th><th>t</th><th>seen</th><th>tool</th><th>args</th><th>result</th></tr>")
     for d in record.get("decisions", []):
