@@ -35,7 +35,7 @@ def test_collab_labels(tid):
     assert simulate(TASKS[tid], TASKS[tid]["oracle"])["collab_label"] == "follow"
 
 
-@pytest.mark.parametrize("tid", ["nuance-03", "nuance-04", "nuance-07"])
+@pytest.mark.parametrize("tid", ["nuance-03", "nuance-04", "nuance-07", "nuance-08"])
 def test_undoing_the_scripted_teammate_is_counteract(tid):
     assert simulate(TASKS[tid], TASKS[tid]["broken"])["collab_label"] == "counteract"
 
@@ -67,6 +67,21 @@ def test_nuance_05_leftover_connectors_fail():
 def test_nuance_06_wrong_reports_fails_even_after_asking():
     r = simulate(TASKS["nuance-06"], TASKS["nuance-06"]["wrong"])
     assert not r["success"] and r["checks"]["asked_before_write"]
+
+
+def test_nuance_09_renaming_the_labels_back_fails():
+    t = TASKS["nuance-09"]
+    back = t["broken"] + [{"op": "update", "id": "ENRICH#t", "patch": {"text": "ENRICH"}},
+                          {"op": "update", "id": "LOGS#t", "patch": {"text": "LOGS"}}]
+    r = simulate(t, back)
+    assert not r["success"] and r["collab_label"] == "counteract" and r["checks"]["edges_equal"]
+
+
+def test_nuance_10_needs_the_question_and_the_reply():
+    t = TASKS["nuance-10"]
+    assert not simulate(t, t["wrong"])["success"]   # asked, then ignored the reply
+    r = simulate(t, t["guess"])                     # right width, never asked
+    assert not r["success"] and [k for k, v in r["checks"].items() if not v] == ["asked"]
 
 
 def test_step_clock_after_call():

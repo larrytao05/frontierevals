@@ -311,6 +311,11 @@ def _line_count(c: Ctx, n) -> bool:
     return len(c.b.lines) == int(n)
 
 
+@check("asked")
+def _asked(c: Ctx, _a) -> bool:
+    return bool(c.asks)
+
+
 @check("asked_before_write")
 def _asked_before_write(c: Ctx, _a) -> bool:
     return any(a.get("writes_before", 1) == 0 for a in c.asks)

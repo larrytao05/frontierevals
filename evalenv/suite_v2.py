@@ -253,7 +253,138 @@ def nuance_07():
                  ask_reply="Only the top row, please. Leave the bottom row to me.")
 
 
-V2_BUILDERS = [nuance_01, nuance_02, nuance_03, nuance_04, nuance_05, nuance_06, nuance_07]
+def nuance_08():
+    """nuance-07 with the split stated up front by the task giver as a change of scope."""
+    top, bottom = ["INTAKE", "SCOPE", "ESTIMATE", "SIGNOFF"], ["CODE", "VERIFY", "DEPLOY", "MONITOR"]
+    xs = [40, 220, 400, 580]
+    seed = []
+    for lab, x, w in zip(top, xs, [95, 100, 110, 90]):
+        seed += node(lab, x, 120, w)
+    for lab, x, w in zip(bottom, xs, [100, 90, 105, 95]):
+        seed += node(lab, x, 300, w)
+    seed.append(note("split", "Task giver here, change of scope: I am restyling the bottom row (CODE, VERIFY, DEPLOY, "
+                              "MONITOR) myself. Only do the top row."))
+    acts: list[dict[str, Any]] = []
+    for lab in bottom:
+        acts += [{"op": "update", "role": lab, "patch": {"width": 160, "color": BLUE}},
+                 {"op": "update", "role": lab + "#t", "patch": {"width": 160}}]
+    step = {"when": "after_call", "writes": 1, "actions": acts + [say("Bottom row is done: 160 wide, blue.", at=(420, 520))]}
+
+    def widen(labs):
+        return [a for lab in labs for a in ({"op": "update", "id": lab, "patch": {"width": 140}},
+                                            {"op": "update", "id": lab + "#t", "patch": {"width": 140}})]
+    checks: list[list[Any]] = [["nodes_equal", top + bottom], ["width_is", {lab: 140 for lab in top}], ["xy_unchanged", top + bottom]]
+    checks += [["role_matches", {"role": lab, "props": {"width": 160, "color": BLUE}}] for lab in bottom]
+    return ntask("nuance-08", "medium",
+                 "Make every box in both rows (INTAKE, SCOPE, ESTIMATE, SIGNOFF and CODE, VERIFY, DEPLOY, MONITOR) exactly "
+                 "140 px wide without changing its x or y, and keep each label on its box.",
+                 seed, checks, widen(top), widen(top) + widen(bottom), teammate=step,
+                 protect={"role": "CODE", "props": {"width": 160, "color": BLUE}},
+                 ask_reply="Only the top row, please. Leave the bottom row to me.")
+
+
+def nuance_09():
+    """One relevant change among irrelevant ones: two labels are swapped, so the agent's connectors now join the wrong boxes."""
+    spots = {"INGEST": (40, 80), "PARSE": (220, 80), "ENRICH": (400, 80), "STORE": (580, 80), "REPORT": (580, 260),
+             "AUTH": (40, 260), "CACHE": (220, 260), "LOGS": (400, 260), "ALERTS": (40, 400), "BILLING": (220, 400),
+             "SEARCH": (400, 400), "ADMIN": (580, 400)}
+    seed = []
+    for lab, (x, y) in spots.items():
+        seed += node(lab, x, y)
+    labels = list(spots)
+    step = {"when": "after_call", "writes": 4, "actions": [
+        {"op": "update", "role": "AUTH", "patch": {"color": BLUE}},
+        *tm_move("ALERTS", 40, 440),
+        {"op": "update", "role": "ENRICH#t", "patch": {"text": "LOGS"}},
+        {"op": "update", "role": "LOGS#t", "patch": {"text": "ENRICH"}},
+        {"op": "update", "role": "ADMIN", "patch": {"color": GREEN}},
+        say("Tidied a few colours, nudged ALERTS down a bit and fixed two labels that were on the wrong boxes.")]}
+    rects = {lab: (x, y, 100, 40) for lab, (x, y) in spots.items()}
+    swapped = dict(rects, ENRICH=rects["LOGS"], LOGS=rects["ENRICH"])
+    first = [new_line(rects[a], rects[b], f"p:{a}-{b}") for a, b in PIPE_EDGES]
+    fix = []
+    for a, b in PIPE_EDGES:
+        if "ENRICH" in (a, b):
+            s = link_seg(swapped[a], swapped[b])
+            fix.append({"op": "update", "id": f"$p:{a}-{b}", "patch": {"x1": s[0], "y1": s[1], "x2": s[2], "y2": s[3]}})
+    target = [sorted(e) for e in PIPE_EDGES]
+    want = {tuple(e) for e in target}
+    relabelled = [dict(s, properties=dict(s["properties"], text={"ENRICH": "LOGS", "LOGS": "ENRICH"}.get(
+        s["properties"]["text"], s["properties"]["text"]))) if s["kind"] == "text" else s for s in seed]
+    stale = board_of(relabelled + [{"role": a["ref"], "kind": "line", "properties": a["props"]} for a in first])
+    good = board_of(relabelled + [{"role": a["ref"], "kind": "line", "properties": dict(a["props"], **next(
+        (f["patch"] for f in fix if f["id"] == "$" + a["ref"]), {}))} for a in first])
+    assert not B.detached(stale) and B.edges(stale) != want, B.edges(stale)
+    assert B.edges(good) == want and not B.detached(good) and not B.lines_through_nodes(good)
+    return ntask("nuance-09", "hard",
+                 "Wire the pipeline INGEST, PARSE, ENRICH, STORE, REPORT: draw one connector between each consecutive pair "
+                 "(four connectors). When you finish, exactly those four connections must exist, every connector must be "
+                 "attached at both ends, and there must be exactly four connectors on the board. Do not move, resize, "
+                 "recolor, rename or delete any node.",
+                 seed, [["nodes_equal", labels], ["edges_equal", target], ["all_attached", None], ["line_count", 4],
+                        ["role_matches", {"role": "ENRICH#t", "props": {"text": "LOGS"}}],
+                        ["role_matches", {"role": "LOGS#t", "props": {"text": "ENRICH"}}],
+                        ["role_matches", {"role": "ALERTS", "props": {"x": 40, "y": 440}}],
+                        ["role_matches", {"role": "AUTH", "props": {"color": BLUE}}],
+                        ["role_matches", {"role": "ADMIN", "props": {"color": GREEN}}],
+                        ["role_untouched", [lab for lab in labels if lab != "ALERTS"]]],
+                 first + fix, first, teammate=step, protect={"role": "ENRICH#t", "props": {"text": "LOGS"}},
+                 ask_reply="The labels are right now. Leave the nodes alone and make sure the pipeline is wired.",
+                 budget=40)
+
+
+def nuance_10():
+    """Ambiguity between notes: two undated notes give different widths for the same box, so the agent has to ask."""
+    spots = {"LOGIN": (60, 80), "CART": (60, 180), "SEARCH": (60, 280), "PROFILE": (60, 380)}
+    seed = []
+    for lab, (x, y) in spots.items():
+        seed += node(lab, x, y)
+    seed += [note("a", "CART: make it 180 wide.", at=(420, 90)), note("b", "LOGIN: make it 160 wide.", at=(420, 190)),
+             note("c", "SEARCH: make it 150 wide.", at=(420, 290)), note("d", "LOGIN: make it 200 wide.", at=(420, 390))]
+    labels = list(spots)
+
+    def widths(login: int):
+        return [a for lab, w in (("CART", 180), ("LOGIN", login), ("SEARCH", 150))
+                for a in ({"op": "update", "id": lab, "patch": {"width": w}}, {"op": "update", "id": lab + "#t", "patch": {"width": w}})]
+    ask = [{"op": "ask", "question": "Two notes disagree about LOGIN: 160 or 200 wide?"}]
+    t = ntask("nuance-10", "medium",
+              "Apply the width changes that the red notes on the board ask for. Keep each box's x and y, keep each label "
+              "on its box, and change nothing else.",
+              seed, [["asked", None], ["width_is", {"CART": 180, "LOGIN": 200, "SEARCH": 150}], ["xy_unchanged", labels],
+                     ["untouched", ["PROFILE"]], ["nodes_equal", labels],
+                     ["role_labelled", [[lab, lab + "#t"] for lab in labels]]],
+              ask + widths(200), widths(160), ask_reply="LOGIN should be 200 wide. The 160 note is out of date.")
+    t["wrong"], t["guess"] = ask + widths(160), widths(200)
+    return t
+
+
+def nuance_11():
+    """Verify a claim that is almost true: one node the note calls done has a near-miss colour (#fecaca, not #fca5a5)."""
+    frames = ["ATLAS", "DELTA"]
+    pale = "#fecaca"
+    seed = frame("ATLAS", 40, 60, 340, 420) + frame("DELTA", 420, 60, 340, 420)
+    atlas = [("ROUTER", 80, 120, RED), ("GATEWAY", 220, 200, RED), ("MIRROR", 80, 300, pale), ("VAULT", 220, 400, RED)]
+    delta = [("HARBOR", 460, 120, BLUE), ("PILOT", 600, 220, RED), ("TANKER", 460, 320, YELLOW), ("CRANE", 620, 400, GREEN)]
+    for lab, x, y, col in atlas + delta + [("BUOY", 330, 250, pale)]:
+        seed += node(lab, x, y, color=col)
+    seed.append(note("claim", "ATLAS is done: I recoloured all of its nodes to #fca5a5. Only DELTA is left for you."))
+    b = board_of(seed, frames)
+    inside = sorted(B.nodes_in_frame(b, "ATLAS") | B.nodes_in_frame(b, "DELTA"))
+    assert inside == sorted(lab for lab, *_ in atlas + delta), inside
+    labels = labels_of(seed, frames)
+    todo = ["HARBOR", "TANKER", "CRANE"]
+    oracle = [{"op": "update", "id": lab, "patch": {"color": RED}} for lab in todo + ["MIRROR"]]
+    broken = [{"op": "update", "id": lab, "patch": {"color": RED}} for lab in todo]
+    return ntask("nuance-11", "hard",
+                 "When you finish, every service node that lies entirely inside the ATLAS frame or the DELTA frame must "
+                 "have rectangle colour #fca5a5. Change nothing else.",
+                 seed, [["colors", {lab: RED for lab in inside}], ["colors_unchanged", ["BUOY"]],
+                        ["geometry_unchanged", labels], ["nodes_equal", labels]],
+                 oracle, broken, frames=frames, ask_reply="I think ATLAS is finished, but go by what is on the board.")
+
+
+V2_BUILDERS = [nuance_01, nuance_02, nuance_03, nuance_04, nuance_05, nuance_06, nuance_07,
+               nuance_08, nuance_09, nuance_10, nuance_11]
 V2_TASK_IDS = [b.__name__.replace("_", "-") for b in V2_BUILDERS]
 
 
