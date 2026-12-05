@@ -36,6 +36,8 @@ th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);whit
 th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);background:var(--panel2);font-weight:600}
 tr:last-child td{border-bottom:0}tbody tr:hover{background:rgba(129,140,248,.06)}
 td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
+#tasks{min-width:0}#tasks th,#tasks td{padding:9px 10px}#tasks th{white-space:normal;vertical-align:bottom}#tasks td.desc{min-width:180px}
+#tasks td.tk{white-space:normal;min-width:120px}#tasks td.tk .runbtn{display:block;margin:5px 0 0}
 .num{font-variant-numeric:tabular-nums}
 .rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px}
 .model{font-weight:650}.sub{color:var(--mute);font-size:12.5px;font-weight:400}
@@ -178,8 +180,8 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  const tabs=document.getElementById('tabs');
  const renderTasks=()=>{
   const T=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
-  document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name}</th>`).join('')+'</tr></thead><tbody>'+
-   T.map(t=>`<tr><td><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
+  document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name.replace(/-/g,'-<wbr>')}</th>`).join('')+'</tr></thead><tbody>'+
+   T.map(t=>`<tr><td class="tk"><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
   tabs.innerHTML=['all',...CATS].map(c=>`<button class="tab ${c===cur?'on':''}" data-c="${c}">${c}</button>`).join('');
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
