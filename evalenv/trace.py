@@ -139,6 +139,10 @@ def render_html(record: dict[str, Any]) -> str:
             if m.get("tool_calls"):
                 body += "\n" + json.dumps(m["tool_calls"], indent=1)
             out.append(f"<details{' open' if m.get('role') == 'assistant' else ''}><summary>{i} · {esc(m.get('role', ''))}</summary><pre>{esc(body)}</pre></details>")
+        if transcript.get("contexts"):
+            out.append("<h3>Live board context sent with each model call (not kept in history)</h3>")
+            for c in transcript["contexts"]:
+                out.append(f"<details><summary>model call {c['model_call']} · r{c['canvas_revision']}</summary><pre>{esc(c['content'])}</pre></details>")
         out.append("<h3>Usage per model call</h3><pre>" + esc(json.dumps(transcript.get("calls", []), indent=1)) + "</pre>")
     out.append("</body></html>")
     return "\n".join(out)
