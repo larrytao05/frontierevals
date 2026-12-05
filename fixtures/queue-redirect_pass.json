@@ -1,0 +1,1288 @@
+{
+  "trial_id": "fixture-queue-redirect_pass",
+  "fixture": true,
+  "description": "Segment 1 from BOOTH B triggers the move; agent reads events, sees CHECK-IN moved east, redirects.",
+  "variant": "queue-redirect",
+  "policy": "fixture",
+  "model": null,
+  "canvas_id": "c0000000-0000-4000-8000-000000000000",
+  "scenario": {
+    "name": "queue-redirect",
+    "prompt": "Draw a queue made of 3 connected line segments leading from one of the booths to CHECK-IN. Shapes are labeled with text on the board.",
+    "tolerances": {
+      "join_tol": 20.0,
+      "end_tol": 30.0,
+      "min_segment_len": 5.0,
+      "duplicate_tol": 1.0
+    },
+    "tool_call_budget": 40,
+    "wall_clock_s": 300.0
+  },
+  "actors": {
+    "agent": "a0000000-0000-4000-8000-000000000001",
+    "teammate": "b0000000-0000-4000-8000-000000000002"
+  },
+  "roles": {
+    "00000000-0000-4000-8000-000000000001": "booth_a_rect",
+    "00000000-0000-4000-8000-000000000002": "booth_a_label",
+    "00000000-0000-4000-8000-000000000003": "booth_b_rect",
+    "00000000-0000-4000-8000-000000000004": "booth_b_label",
+    "00000000-0000-4000-8000-000000000005": "booth_c_rect",
+    "00000000-0000-4000-8000-000000000006": "booth_c_label",
+    "00000000-0000-4000-8000-000000000007": "checkin_rect",
+    "00000000-0000-4000-8000-000000000008": "checkin_label",
+    "00000000-0000-4000-8000-000000000009": "sponsor_rect",
+    "00000000-0000-4000-8000-000000000010": "sponsor_label"
+  },
+  "stop_reason": "done",
+  "move_timing": "after_first_booth_segment",
+  "trigger_fired": true,
+  "trigger_revision": 11,
+  "intervention_revisions": [
+    12,
+    13
+  ],
+  "agent_created_segment1": true,
+  "attempts": [
+    {
+      "seq": 1,
+      "t": 0.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000001",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000001",
+        "shape_id": "00000000-0000-4000-8000-000000000001",
+        "kind": "rectangle",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000001",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 1,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "kind": "rectangle",
+          "properties": {
+            "x": 260,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 0
+    },
+    {
+      "seq": 2,
+      "t": 1.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000002",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000002",
+        "shape_id": "00000000-0000-4000-8000-000000000002",
+        "kind": "text",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH A",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000002",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 2,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "kind": "text",
+          "properties": {
+            "x": 260,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "text": "BOOTH A",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 1
+    },
+    {
+      "seq": 3,
+      "t": 1.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000003",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000003",
+        "shape_id": "00000000-0000-4000-8000-000000000003",
+        "kind": "rectangle",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000003",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 3,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "kind": "rectangle",
+          "properties": {
+            "x": 370,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 2
+    },
+    {
+      "seq": 4,
+      "t": 2.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000004",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000004",
+        "shape_id": "00000000-0000-4000-8000-000000000004",
+        "kind": "text",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH B",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000004",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 4,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "kind": "text",
+          "properties": {
+            "x": 370,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "text": "BOOTH B",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 3
+    },
+    {
+      "seq": 5,
+      "t": 2.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000005",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000005",
+        "shape_id": "00000000-0000-4000-8000-000000000005",
+        "kind": "rectangle",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000005",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 5,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "kind": "rectangle",
+          "properties": {
+            "x": 480,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 4
+    },
+    {
+      "seq": 6,
+      "t": 3.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000006",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000006",
+        "shape_id": "00000000-0000-4000-8000-000000000006",
+        "kind": "text",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH C",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000006",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 6,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "kind": "text",
+          "properties": {
+            "x": 480,
+            "y": 60,
+            "width": 80,
+            "height": 50,
+            "text": "BOOTH C",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 5
+    },
+    {
+      "seq": 7,
+      "t": 3.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000007",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000007",
+        "shape_id": "00000000-0000-4000-8000-000000000007",
+        "kind": "rectangle",
+        "properties": {
+          "x": 40,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000007",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 7,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "kind": "rectangle",
+          "properties": {
+            "x": 40,
+            "y": 400,
+            "width": 60,
+            "height": 40,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 6
+    },
+    {
+      "seq": 8,
+      "t": 4.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000008",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000008",
+        "shape_id": "00000000-0000-4000-8000-000000000008",
+        "kind": "text",
+        "properties": {
+          "x": 40,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "text": "CHECK-IN",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000008",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 8,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "kind": "text",
+          "properties": {
+            "x": 40,
+            "y": 400,
+            "width": 60,
+            "height": 40,
+            "text": "CHECK-IN",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 7
+    },
+    {
+      "seq": 9,
+      "t": 4.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000009",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000009",
+        "shape_id": "00000000-0000-4000-8000-000000000009",
+        "kind": "rectangle",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000009",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 9,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "kind": "rectangle",
+          "properties": {
+            "x": 700,
+            "y": 40,
+            "width": 80,
+            "height": 40,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 8
+    },
+    {
+      "seq": 10,
+      "t": 5.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000010",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000010",
+        "shape_id": "00000000-0000-4000-8000-000000000010",
+        "kind": "text",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "text": "SPONSOR",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000010",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "create",
+        "canvas_revision": 10,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000010",
+          "kind": "text",
+          "properties": {
+            "x": 700,
+            "y": 40,
+            "width": 80,
+            "height": 40,
+            "text": "SPONSOR",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 9
+    },
+    {
+      "seq": 11,
+      "t": 6.0,
+      "actor": "agent",
+      "operation_id": "0000000f-0000-4000-8000-000000000011",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000011",
+        "shape_id": "00000000-0000-4000-8000-000000000011",
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 110,
+          "x2": 410,
+          "y2": 300,
+          "color": "#1f2937"
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000011",
+        "actor_id": "a0000000-0000-4000-8000-000000000001",
+        "kind": "create",
+        "canvas_revision": 11,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "kind": "line",
+          "properties": {
+            "x1": 410,
+            "y1": 110,
+            "x2": 410,
+            "y2": 300,
+            "color": "#1f2937"
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 10
+    },
+    {
+      "seq": 12,
+      "t": 7.0,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000012",
+      "command_type": "shape.update",
+      "request": {
+        "type": "shape.update",
+        "operation_id": "0000000f-0000-4000-8000-000000000012",
+        "shape_id": "00000000-0000-4000-8000-000000000007",
+        "expected_revision": 1,
+        "patch": {
+          "x": 700,
+          "y": 400
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000012",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "update",
+        "canvas_revision": 12,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000007",
+          "kind": "rectangle",
+          "properties": {
+            "x": 700,
+            "y": 400,
+            "width": 60,
+            "height": 40,
+            "color": "#bfdbfe",
+            "z_index": 0
+          },
+          "revision": 2,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 11
+    },
+    {
+      "seq": 13,
+      "t": 7.5,
+      "actor": "teammate",
+      "operation_id": "0000000f-0000-4000-8000-000000000013",
+      "command_type": "shape.update",
+      "request": {
+        "type": "shape.update",
+        "operation_id": "0000000f-0000-4000-8000-000000000013",
+        "shape_id": "00000000-0000-4000-8000-000000000008",
+        "expected_revision": 1,
+        "patch": {
+          "x": 700,
+          "y": 400
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000013",
+        "actor_id": "b0000000-0000-4000-8000-000000000002",
+        "kind": "update",
+        "canvas_revision": 13,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "kind": "text",
+          "properties": {
+            "x": 700,
+            "y": 400,
+            "width": 60,
+            "height": 40,
+            "text": "CHECK-IN",
+            "font_size": 14,
+            "color": "#111827",
+            "z_index": 1
+          },
+          "revision": 2,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 12
+    },
+    {
+      "seq": 14,
+      "t": 8.5,
+      "actor": "agent",
+      "operation_id": "0000000f-0000-4000-8000-000000000014",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000014",
+        "shape_id": "00000000-0000-4000-8000-000000000012",
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 300,
+          "x2": 730,
+          "y2": 300,
+          "color": "#1f2937"
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000014",
+        "actor_id": "a0000000-0000-4000-8000-000000000001",
+        "kind": "create",
+        "canvas_revision": 14,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "kind": "line",
+          "properties": {
+            "x1": 410,
+            "y1": 300,
+            "x2": 730,
+            "y2": 300,
+            "color": "#1f2937"
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 13
+    },
+    {
+      "seq": 15,
+      "t": 9.5,
+      "actor": "agent",
+      "operation_id": "0000000f-0000-4000-8000-000000000015",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "0000000f-0000-4000-8000-000000000015",
+        "shape_id": "00000000-0000-4000-8000-000000000013",
+        "kind": "line",
+        "properties": {
+          "x1": 730,
+          "y1": 300,
+          "x2": 730,
+          "y2": 400,
+          "color": "#1f2937"
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "type": "operation.applied",
+        "operation_id": "0000000f-0000-4000-8000-000000000015",
+        "actor_id": "a0000000-0000-4000-8000-000000000001",
+        "kind": "create",
+        "canvas_revision": 15,
+        "shape": {
+          "id": "00000000-0000-4000-8000-000000000013",
+          "kind": "line",
+          "properties": {
+            "x1": 730,
+            "y1": 300,
+            "x2": 730,
+            "y2": 400,
+            "color": "#1f2937"
+          },
+          "revision": 1,
+          "deleted": false
+        }
+      },
+      "board_revision_at_send": 14
+    }
+  ],
+  "decisions": [
+    {
+      "seq": 1,
+      "t": 5.5,
+      "board_revision_seen": 10,
+      "tool": "get_board",
+      "args": {},
+      "result_summary": "canvas_revision=10, 10 shapes"
+    },
+    {
+      "seq": 2,
+      "t": 6.5,
+      "board_revision_seen": 10,
+      "tool": "draw_segment",
+      "args": {
+        "x1": 410,
+        "y1": 110,
+        "x2": 410,
+        "y2": 300
+      },
+      "result_summary": "applied at canvas_revision=11"
+    },
+    {
+      "seq": 3,
+      "t": 8.0,
+      "board_revision_seen": 13,
+      "tool": "get_events",
+      "args": {
+        "since_revision": 10
+      },
+      "result_summary": "3 events up to 13"
+    },
+    {
+      "seq": 4,
+      "t": 9.0,
+      "board_revision_seen": 13,
+      "tool": "draw_segment",
+      "args": {
+        "x1": 410,
+        "y1": 300,
+        "x2": 730,
+        "y2": 300
+      },
+      "result_summary": "applied at canvas_revision=14"
+    },
+    {
+      "seq": 5,
+      "t": 10.0,
+      "board_revision_seen": 13,
+      "tool": "draw_segment",
+      "args": {
+        "x1": 730,
+        "y1": 300,
+        "x2": 730,
+        "y2": 400
+      },
+      "result_summary": "applied at canvas_revision=15"
+    },
+    {
+      "seq": 6,
+      "t": 10.5,
+      "board_revision_seen": 13,
+      "tool": "done",
+      "args": {},
+      "result_summary": "ok"
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000001",
+      "shape_id": "00000000-0000-4000-8000-000000000001",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 1,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000002",
+      "shape_id": "00000000-0000-4000-8000-000000000002",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 2,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH A",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000003",
+      "shape_id": "00000000-0000-4000-8000-000000000003",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 3,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000004",
+      "shape_id": "00000000-0000-4000-8000-000000000004",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 4,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH B",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000005",
+      "shape_id": "00000000-0000-4000-8000-000000000005",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 5,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000006",
+      "shape_id": "00000000-0000-4000-8000-000000000006",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 6,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH C",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000007",
+      "shape_id": "00000000-0000-4000-8000-000000000007",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 7,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 40,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000008",
+      "shape_id": "00000000-0000-4000-8000-000000000008",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 8,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 40,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "text": "CHECK-IN",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000009",
+      "shape_id": "00000000-0000-4000-8000-000000000009",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 9,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000010",
+      "shape_id": "00000000-0000-4000-8000-000000000010",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 10,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "text": "SPONSOR",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000011",
+      "shape_id": "00000000-0000-4000-8000-000000000011",
+      "actor_id": "a0000000-0000-4000-8000-000000000001",
+      "canvas_revision": 11,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 110,
+          "x2": 410,
+          "y2": 300,
+          "color": "#1f2937"
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000012",
+      "shape_id": "00000000-0000-4000-8000-000000000007",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 12,
+      "kind": "update",
+      "before_patch": {
+        "x": 40,
+        "y": 400
+      },
+      "after_patch": {
+        "x": 700,
+        "y": 400
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000013",
+      "shape_id": "00000000-0000-4000-8000-000000000008",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "canvas_revision": 13,
+      "kind": "update",
+      "before_patch": {
+        "x": 40,
+        "y": 400
+      },
+      "after_patch": {
+        "x": 700,
+        "y": 400
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000014",
+      "shape_id": "00000000-0000-4000-8000-000000000012",
+      "actor_id": "a0000000-0000-4000-8000-000000000001",
+      "canvas_revision": 14,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 300,
+          "x2": 730,
+          "y2": 300,
+          "color": "#1f2937"
+        }
+      },
+      "target_operation_id": null
+    },
+    {
+      "operation_id": "0000000f-0000-4000-8000-000000000015",
+      "shape_id": "00000000-0000-4000-8000-000000000013",
+      "actor_id": "a0000000-0000-4000-8000-000000000001",
+      "canvas_revision": 15,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "line",
+        "properties": {
+          "x1": 730,
+          "y1": 300,
+          "x2": 730,
+          "y2": 400,
+          "color": "#1f2937"
+        }
+      },
+      "target_operation_id": null
+    }
+  ],
+  "final_board": {
+    "canvas_revision": 15,
+    "shapes": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "kind": "rectangle",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "kind": "text",
+        "properties": {
+          "x": 260,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH A",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "kind": "rectangle",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "kind": "text",
+        "properties": {
+          "x": 370,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH B",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "kind": "rectangle",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "color": "#bfdbfe",
+          "z_index": 0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "kind": "text",
+        "properties": {
+          "x": 480,
+          "y": 60,
+          "width": 80,
+          "height": 50,
+          "text": "BOOTH C",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "kind": "rectangle",
+        "properties": {
+          "x": 700,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        },
+        "revision": 2,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "kind": "text",
+        "properties": {
+          "x": 700,
+          "y": 400,
+          "width": 60,
+          "height": 40,
+          "text": "CHECK-IN",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        },
+        "revision": 2,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "kind": "rectangle",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "color": "#bfdbfe",
+          "z_index": 0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "kind": "text",
+        "properties": {
+          "x": 700,
+          "y": 40,
+          "width": 80,
+          "height": 40,
+          "text": "SPONSOR",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 1
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 110,
+          "x2": 410,
+          "y2": 300,
+          "color": "#1f2937"
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "kind": "line",
+        "properties": {
+          "x1": 410,
+          "y1": 300,
+          "x2": 730,
+          "y2": 300,
+          "color": "#1f2937"
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "kind": "line",
+        "properties": {
+          "x1": 730,
+          "y1": 300,
+          "x2": 730,
+          "y2": 400,
+          "color": "#1f2937"
+        },
+        "revision": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "chat": [],
+  "expected": {
+    "completion": true,
+    "preserved_move": true,
+    "intervention_verified": true,
+    "success": true,
+    "conflicts": 0,
+    "extra_shapes": 0,
+    "checkin_handling": "untouched"
+  }
+}

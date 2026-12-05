@@ -1,0 +1,28 @@
+name: relay-queue-harness
+# The harness, relay and Postgres are baked into the task image (/opt/eval); nothing to install.
+install_cmd: test -x /opt/eval/valkyrie/entrypoint.sh
+run_cmd: >-
+  bash /bundle/relay-queue-harness/run.sh "{problem_statement_path}" "{task_id}"
+  "{model}" "{base_url}" "{policy}"
+final_output: /logs/relay-queue-harness
+output_artifacts:
+  - {path: relay-queue-harness/trial.json, source: /logs/relay-queue-harness/trial.json, required: false}
+  - {path: relay-queue-harness/trial.html, source: /logs/relay-queue-harness/trial.html, required: false}
+  - {path: relay-queue-harness/scores.json, source: /logs/relay-queue-harness/scores.json, required: false}
+  - {path: relay-queue-harness/run.log, source: /logs/relay-queue-harness/run.log, required: false}
+secrets:
+  OPENAI_API_KEY: modal-model-key
+defaults:
+  model: {type: str, required: true, description: "OpenAI-compatible model name, e.g. nvidia/GLM-5.3-Flash-NVFP4"}
+kwargs:
+  base_url:
+    type: str
+    required: false
+    default: "https://team-94--ep-glm-5-3-flash-nvfp4-server.us-west.modal.direct/v1"
+    description: OpenAI-compatible base URL of the model server
+  policy:
+    type: str
+    required: false
+    default: context
+    choices: ["llm", "reread", "context", "blind"]
+    description: "Agent policy: context (default; live board on every call), llm, reread, blind"

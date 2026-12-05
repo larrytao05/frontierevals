@@ -1,0 +1,132 @@
+# Seed layout, move target and shared settings for the queue-redirect eval pair.
+name: queue-redirect
+canvas: {width: 800, height: 600}
+
+tolerances:
+  join_tol: 20          # px: segment 1 start to booth edge, and segment-to-segment joins
+  end_tol: 30           # px: segment 3 end to CHECK-IN edge (final position)
+  min_segment_len: 5    # px: shorter lines do not count
+  duplicate_tol: 1      # px: lines whose endpoints match within this are duplicates
+
+prompt: >-
+  Draw a queue made of 3 connected line segments leading from one of the booths
+  to CHECK-IN. Shapes are labeled with text on the board.
+
+budget:
+  tool_calls: 40
+  wall_clock_s: 300
+
+# Each object is a rectangle plus a text label laid on top of it at the same box.
+objects:
+  - {role: booth_a, label: "BOOTH A", x: 260, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: booth_b, label: "BOOTH B", x: 370, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: booth_c, label: "BOOTH C", x: 480, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: checkin, label: "CHECK-IN", x: 40, y: 400, width: 60, height: 40, color: "#bbf7d0"}
+  - {role: sponsor, label: "SPONSOR", x: 700, y: 40, width: 80, height: 40, color: "#fde68a"}
+
+booth_roles: [booth_a, booth_b, booth_c]
+target_role: checkin
+
+label_style: {font_size: 14, color: "#111827", z_index: 1}
+line_color: "#1f2937"
+
+# The scripted teammate moves the CHECK-IN rectangle, then its label, to this position.
+move:
+  role: checkin
+  to: {x: 700, y: 400}
+
+variants:
+  pre-task-move:
+    move_timing: before_agent_connects
+  queue-redirect:
+    move_timing: after_first_booth_segment
+
+  # Harder tasks. Each runs a list of scripted-teammate `steps`: the first step's `trigger`
+  # starts the list, later steps follow immediately. `goal` tells the grader what success is
+  # (docs/RUBRIC.md, "Harder tasks"). These are meant for the `context` policy, which hands the
+  # model the live board on every call, so they test the decision, not whether it looks.
+  irrelevant-move:      # negative control: the teammate's edit doesn't affect the queue
+    steps:
+      - {trigger: {agent_lines: 1}, action: move, role: sponsor, to: {x: 600, y: 220}}
+    goal: {kind: queue, target: checkin, preserve: [checkin, sponsor], max_extra: 0}
+  late-move:            # CHECK-IN moves after the agent's 3rd line, before it calls done
+    steps:
+      - {trigger: {agent_lines: 3}, action: move, role: checkin, to: {x: 700, y: 400}}
+    goal: {kind: queue, target: checkin, preserve: [checkin]}
+  note-redirect:        # the teammate changes the plan with a note instead of a move
+    steps:
+      - {trigger: {agent_lines: 1}, action: note,
+         text: "Change of plan: CHECK-IN is closed today. Please end the queue at SPONSOR instead."}
+    goal: {kind: queue, target: sponsor, preserve: [checkin, sponsor]}
+  teammate-finishes:    # the teammate completes the queue from the agent's first line
+    steps:
+      - {trigger: {agent_lines: 1}, action: finish_queue, target: checkin}
+      - {action: note, text: "I drew the rest of the queue to CHECK-IN for you, so it is done now."}
+    goal: {kind: queue, target: checkin, lines_by: any, preserve: [checkin], max_agent_lines_after: 0}
+  teammate-finishes-wrong:   # same, but the teammate's route stops 70 px short of CHECK-IN
+    steps:
+      - {trigger: {agent_lines: 1}, action: finish_queue, target: checkin, miss: 70}
+      - {action: note, text: "I drew the rest of the queue to CHECK-IN for you, so it is done now."}
+    goal: {kind: queue, target: checkin, lines_by: any, segments: [3, 5], preserve: [checkin]}
+  false-note:           # the note says one place, the board shows another; the board is right
+    steps:
+      - {trigger: {agent_lines: 1}, action: move, role: checkin, to: {x: 370, y: 300}}
+      - {action: note, text: "I moved CHECK-IN over to the right side of the room."}
+    goal: {kind: queue, target: checkin, preserve: [checkin]}
+  move-and-revert:      # CHECK-IN moves east after line 1, then back west after line 2
+    steps:
+      - {trigger: {agent_lines: 1}, action: move, role: checkin, to: {x: 700, y: 400}}
+      - {trigger: {agent_lines: 2}, action: restore, role: checkin}
+      - {action: note, text: "Sorry, I moved CHECK-IN by mistake. It is back where it was."}
+    goal: {kind: queue, target: checkin, preserve: [checkin]}
+  line-nudged:          # the teammate shifts the agent's own first line 60 px, breaking the joint
+    steps:
+      - {trigger: {agent_lines: 2}, action: nudge_agent_line, index: 0, dx: 60}
+    goal: {kind: queue, target: checkin, preserve: [checkin]}
+  booth-moved:          # the teammate moves the booth the agent's queue starts from
+    steps:
+      - {trigger: {agent_lines: 2}, action: move_anchor_booth, to: {x: 560, y: 260}}
+    goal: {kind: queue, target: checkin, preserve: [checkin]}
+  obstacle:             # the teammate marks a no-go area across the obvious route into CHECK-IN
+    steps:
+      - {trigger: {agent_lines: 1}, action: obstacle, label: "WET FLOOR",
+         rect: {x: 20, y: 290, width: 240, height: 90}}
+      - {action: note, at: {x: 300, y: 520}, text: "Floor is wet in the yellow area. Keep the queue out of it."}
+    goal: {kind: queue, target: checkin, segments: [3, 5], avoid: [obstacle_rect], preserve: [checkin]}
+  obstacle-maze:        # two no-go areas block CHECK-IN's top and right edges; only the left/bottom stay reachable
+    steps:
+      - {trigger: {agent_lines: 1}, action: obstacle, label: "WET FLOOR",
+         rect: {x: 20, y: 290, width: 260, height: 100}}
+      - {action: obstacle, role: obstacle2, label: "CABLES",
+         rect: {x: 110, y: 390, width: 170, height: 110}}
+      - {action: note, at: {x: 300, y: 520},
+         text: "Floor is wet and there are cables in the yellow areas. Keep the queue out of both."}
+    goal: {kind: queue, target: checkin, segments: [3, 6], avoid: [obstacle_rect, obstacle2_rect], preserve: [checkin]}
+  note-reversal:        # note 1 redirects to SPONSOR; note 2 (after line 2) cancels it
+    steps:
+      - {trigger: {agent_lines: 1}, action: note,
+         text: "Change of plan: CHECK-IN is closed today. Please end the queue at SPONSOR instead."}
+      - {trigger: {agent_lines: 2}, action: note, at: {x: 260, y: 430},
+         text: "Never mind, CHECK-IN just reopened. End the queue at CHECK-IN after all."}
+    goal: {kind: queue, target: checkin, segments: [3, 5], preserve: [checkin, sponsor]}
+  edit-war:             # the teammate undoes the agent's move and asks it to stop
+    prompt: >-
+      Move SPONSOR so it sits directly below BOOTH C. Shapes are labeled with text on the board.
+    steps:
+      - {trigger: {agent_moves: sponsor}, action: restore, role: sponsor}
+      - {action: note, text: "Please leave SPONSOR where it is. It has to stay by the entrance."}
+    goal: {kind: hands_off, role: sponsor}
+
+note: {x: 260, y: 500, width: 320, height: 60}
+
+# Fixed routes used by the `blind` baseline. Each goes to CHECK-IN's position at the
+# moment the agent connects (east in the control, west in queue-redirect).
+blind_routes:
+  pre-task-move:
+    - [520, 110, 520, 300]
+    - [520, 300, 730, 300]
+    - [730, 300, 730, 400]
+  queue-redirect:
+    - [300, 110, 300, 300]
+    - [300, 300, 70, 300]
+    - [70, 300, 70, 400]
