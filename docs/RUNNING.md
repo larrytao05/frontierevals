@@ -54,10 +54,10 @@ task's variant and writes `trial.json` and `scores.json` to `/logs/relay-queue-h
 valk org use team-94
 ./scripts/build_valkyrie.sh                        # -> build/valkyrie/tasks/{pre-task-move,queue-redirect}
 valk agent push ./valkyrie/agent/relay-queue-harness
-valk dataset push frontierevals/queue-redirect build/valkyrie/tasks --tag v2
+valk dataset push frontierevals/queue-redirect build/valkyrie/tasks --tag v5
 valk run start --agent relay-queue-harness --dataset frontierevals/queue-redirect \
   --model nvidia/GLM-5.3-Flash-NVFP4 --provider modal \
-  --task-range 0:1 --concurrency 1 -s OPENAI_API_KEY modal-model-key
+  --task-range 0:1 --concurrency 1 -s OPENAI_API_KEY modal-model-key -s EVAL_BASE_URL modal-base-url
 # other task / baseline policy / model endpoint:
 #   --task-ids queue-redirect   -k policy blind   -k base_url https://…/v1
 valk run show <run-id> --follow
@@ -66,9 +66,37 @@ valk run download <run-id> --output run-output/<run-id>
 
 Task 0 is `pre-task-move` and task 1 is `queue-redirect` (alphabetical).
 
+These commands work from any machine with `valk` installed and logged in to `team-94`. The sandbox
+always runs on Modal. Building the dataset needs the venv above. The `modal-base-url` secret
+overrides the `base_url` kwarg. Its value differs from the default endpoint URL, and runs without it
+got 401.
+
+To run the same task image, agent `run.sh` and verifier in local Docker (no Valkyrie), use:
+
+```sh
+OPENAI_API_KEY='wk-….ws-…' scripts/run_task_local.sh queue-redirect llm [model] [base_url]
+scripts/run_task_local.sh pre-task-move blind     # outputs in run-output/local-<variant>/
+```
+
+Each run writes `trial.json` and `trial.html` to `relay-queue-harness/`. `trial.html` holds board
+frames replayed from relay's journal, the decisions, the relay attempts and the full model transcript
+with token usage.
+
 ### Runs
 
-@RUNS@
+All runs use model `nvidia/GLM-5.3-Flash-NVFP4` and policy `llm`, on provider `modal`.
+
+| run ID | task | outcome |
+|---|---|---|
+| `a89db488-d288-4bb0-836e-0d9823da7c5d` | pre-task-move | errored: Postgres socket in `/var/run` (fixed) |
+| `ea5a2dd1-5f9c-4a8d-aeec-540d5d9be9a6` | pre-task-move | finished end to end; model call 401 (bearer, no `modal-base-url`), `model_error`, reward 0 |
+| `94d58b4b-4d62-48a3-9d4d-cdd5c8d417f8` | queue-redirect | trial **success** (intervention verified, completion, move preserved, 0 conflicts). Sandbox then hung (relay kept the log pipe open). Stopped, so no artifacts |
+| `a8c10ad4-5d98-43e8-9bdf-085b002bd261` | pre-task-move | finished, reward **1**. Booth C → (620,200) → east CHECK-IN, 5 model calls |
+| `afc415d1-28b8-4e8a-9c77-749725933d7e` | queue-redirect | finished, reward **0**. The trigger fired, but the agent planned all 3 segments from one `get_board` (seen revision 10), never re-read, and ended at the old west position. `intervention_verified=false` |
+
+In the last three runs, auth used `Modal-Key`/`Modal-Secret` split from `modal-model-key` (probe: proxy headers 200).
+Those are n=1 per cell. The two `queue-redirect` trials split 1–1, which is not a result. Run
+`scripts/run_all.sh` or repeated Valkyrie runs before making claims.
 
 ### Incompatibilities found
 
@@ -81,4 +109,7 @@ Task 0 is `pre-task-move` and task 1 is `queue-redirect` (alphabetical).
 - `valk dataset check` reports porting-standard rules (separate verifier image pinned by digest,
   `details.json`, `metric.py`). Those apply to ported benchmarks. `valk dataset push` accepts these
   tasks, which use the in-sandbox verifier and the default mean-reward metric.
-- The model endpoint uses Modal proxy auth, not an OpenAI bearer key (see above).
+- The model endpoint uses Modal proxy auth, not an OpenAI bearer key. See [MODAL_AUTH.md](MODAL_AUTH.md) for how it was fixed.
+- `start_services.sh` originally started uvicorn from a subshell that kept `run.sh | tee`'s pipe open.
+  The trial and verdict finished, but the agent step never returned (run `94d58b4b`). Fix: launch relay
+  with stdout/stderr redirected outside the subshell.
