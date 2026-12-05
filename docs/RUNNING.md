@@ -88,7 +88,7 @@ with token usage.
 
 ### Runs
 
-All runs use policy `llm` on provider `modal`. The *server* column shows which endpoint answered: **team-94** = `team-94--ep-glm-5-3-flash-nvfp4-server` (`nvidia/GLM-5.3-Flash-NVFP4`), **slee112132** = the GLM-5.4 server reached through `modal-base-url` by mistake.
+All runs use policy `llm` on provider `modal`. The *server* column shows which endpoint answered: **team-94** alone = `team-94--ep-glm-5-3-flash-nvfp4-server` (`nvidia/GLM-5.3-Flash-NVFP4`); other team-94 models are named; **slee112132** = the GLM-5.4 server reached through `modal-base-url` by mistake.
 
 | run ID | task | server | outcome |
 |---|---|---|---|
