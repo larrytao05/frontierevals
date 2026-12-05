@@ -332,6 +332,7 @@ async def run_llm(
     client_kwargs: dict[str, Any] | None = None,
     prompt: str | None = None,
     before_call: Any = None,
+    tool_specs: list[dict[str, Any]] | None = None,
 ) -> str:
     """Tool-calling loop. Returns the stop reason: done | budget | timeout | model_error."""
     from openai import AsyncOpenAI
@@ -389,7 +390,7 @@ async def run_llm(
             try:
                 resp = await asyncio.wait_for(
                     client.chat.completions.create(
-                        model=model, messages=sent, tools=TOOL_SPECS, tool_choice="auto", temperature=temperature
+                        model=model, messages=sent, tools=tool_specs or TOOL_SPECS, tool_choice="auto", temperature=temperature
                     ),
                     timeout=remaining,
                 )
