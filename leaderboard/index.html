@@ -66,7 +66,7 @@ td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
 .frame{margin:0}.frame img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
 .frame figcaption{font-size:12.5px;color:var(--mute);margin-top:5px}
 .checks{margin-top:10px;font-size:13px;color:var(--mute)}.checks code{color:#fca5a5}
-.runbtn{margin-left:8px;background:var(--panel2);border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:12px;cursor:pointer;font-weight:600}.runbtn:hover{border-color:var(--acc)}tr.runrow>td{white-space:normal;background:#0e1528;padding:14px}tr.runrow .runs{max-width:1060px}
+.runbtn{margin-left:8px;background:var(--panel2);border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:12px;cursor:pointer;font-weight:600}.runbtn:hover{border-color:var(--acc)}tr.allpass>td{white-space:normal;color:var(--mute);font-size:13.5px}tr.allpass b{color:var(--ok)}tr.runrow>td{white-space:normal;background:#0e1528;padding:14px}tr.runrow .runs{max-width:1060px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -107,7 +107,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 
 <section>
   <h2>By task</h2>
-  <p class="hint">Passes / trials per model (<span class="tpr">2–5</span> trials per task per model). "–" = no valid trials. Click <b>▸ runs</b> on a task to see before/after boards of selected trials, rendered from the relay operation journal: the seed board, the board just after the scripted teammate's edit (collab tasks), and the final board. Click a frame to open it full size.</p>
+  <p class="hint">Tasks where at least one trial failed, with passes / trials per model; tasks every model passed are listed on the last line (<span class="tpr">2–5</span> trials per task per model). "–" = no valid trials. Click <b>▸ runs</b> on a task to see before/after boards of selected trials, rendered from the relay operation journal: the seed board, the board just after the scripted teammate's edit (collab tasks), and the final board. Click a frame to open it full size.</p>
   <div class="legend"><span><i class="sw" style="background:#f59e0b"></i>changed by the scripted teammate</span><span><i class="sw" style="background:#6366f1"></i>created or edited by the agent</span></div>
   <div class="tabs" id="tabs"></div>
   <div class="card scroll"><table id="tasks"></table></div>
@@ -187,9 +187,13 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  let cur='all';
  const tabs=document.getElementById('tabs');
  const renderTasks=()=>{
-  const T=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
+  const C=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
+  const failed=t=>M.some(m=>{const c=m.tasks[t.id];return c&&c[1]>0&&c[0]<c[1]});
+  const T=C.filter(failed),P=C.filter(t=>!failed(t)&&M.some(m=>(m.tasks[t.id]?.[1]||0)>0));
+  const partial=t=>M.some(m=>!(m.tasks[t.id]?.[1]>0));
+  const allRow=P.length?`<tr class="allpass"><td colspan="${3+M.length}"><b>Passed by all ${M.length} models:</b> ${P.map(t=>esc(t.id)+(partial(t)?'*':'')).join(', ')}${P.some(partial)?' <span class="sub">(* not run by every model; every trial that ran passed)</span>':''}</td></tr>`:'';
   document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name}</th>`).join('')+'</tr></thead><tbody>'+
-   T.map(t=>`<tr><td><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
+   T.map(t=>`<tr><td><span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${DESC[t.id]||''}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+allRow+'</tbody>';
   tabs.innerHTML=['all',...CATS].map(c=>`<button class="tab ${c===cur?'on':''}" data-c="${c}">${c}</button>`).join('');
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
