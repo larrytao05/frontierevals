@@ -27,6 +27,7 @@ HIGHLIGHTS = [
     ("kimi", "collab-04", None, "Same setup, Kimi K3.1 Pro."),
     ("deepseek", "collab-05", True, "Two boxes are labelled SERVER. DeepSeek asks which one before editing (pass)."),
     ("glm", "collab-05", False, "Same ambiguity. GLM picks a SERVER box without asking (fail)."),
+    ("glm", "layout-03", True, "Hardest layout task: 14 nodes in lanes and stage columns, 0 crossings, no line through a box. GLM passes."),
     ("deepseek", "read-05", False, "Label-overflow question. DeepSeek's answer is wrong (read task: the board is unchanged)."),
     ("inkling", "repair-03", False, "Inkling's cleanup changes the connections and leaves a crossing and a line through a box."),
 ]
