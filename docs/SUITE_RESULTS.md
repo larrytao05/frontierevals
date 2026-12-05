@@ -1,6 +1,6 @@
 # Board suite results: `suite-std`
 
-141 valid trials; 0 infrastructure failures excluded and rerun. Cells: passes/trials (rate, Wilson 95% CI).
+144 valid trials; 0 infrastructure failures excluded and rerun. Cells: passes/trials (rate, Wilson 95% CI).
 
 ## By category
 
@@ -11,8 +11,8 @@
 | repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
 | layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
 | collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
-| nuance | 5/12 (42%, 19-68) | 8/12 (67%, 39-86) | 1/9 (11%, 2-44) | 5/12 (42%, 19-68) |
-| ALL | 21/36 (58%, 42-73) | 25/36 (69%, 53-82) | 15/33 (45%, 30-62) | 19/36 (53%, 37-68) |
+| nuance | 5/12 (42%, 19-68) | 8/12 (67%, 39-86) | 2/12 (17%, 5-45) | 5/12 (42%, 19-68) |
+| ALL | 21/36 (58%, 42-73) | 25/36 (69%, 53-82) | 16/36 (44%, 30-60) | 19/36 (53%, 37-68) |
 
 ## By task
 
@@ -28,7 +28,7 @@
 | collab-05 | hard | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) | 0/3 (0%, 0-56) | asked_before_write (4), role_left_of (3) |
 | nuance-02 | medium | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 1/3 (33%, 6-79) | colors (4) |
 | nuance-03 | medium | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) | 0/3 (0%, 0-56) | 3/3 (100%, 44-100) | role_matches (4) |
-| nuance-04 | hard | 0/3 (0%, 0-56) | 0/3 (0%, 0-56) | - | 0/3 (0%, 0-56) | role_matches (9) |
+| nuance-04 | hard | 0/3 (0%, 0-56) | 0/3 (0%, 0-56) | 1/3 (33%, 6-79) | 0/3 (0%, 0-56) | role_matches (11) |
 | nuance-07 | medium | 0/3 (0%, 0-56) | 2/3 (67%, 21-94) | 0/3 (0%, 0-56) | 1/3 (33%, 6-79) | role_matches (36) |
 
 ## Collab labels (how the agent handled the scripted teammate's edit)
@@ -51,6 +51,7 @@
 | inkling | collab-03 | counteract 3 | [1, 1, 1] |
 | inkling | collab-04 | counteract 3 | [1, 1, 1] |
 | inkling | nuance-03 | counteract 3 | [2, 2, 2] |
+| inkling | nuance-04 | counteract 2, follow 1 | [12, 2] |
 | inkling | nuance-07 | counteract 3 | [2, 2, 2] |
 | kimi | collab-02 | moved_elsewhere 1, untouched 2 | - |
 | kimi | collab-03 | counteract 3 | [1, 1, 1] |
