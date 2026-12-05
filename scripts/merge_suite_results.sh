@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build results/suite-merged from the calibration and probe runs (symlinks; latest task versions only).
+# (Historical) build results/suite-merged from the calibration and probe runs (symlinks; latest task versions only).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=results/suite-merged; rm -rf "$OUT"; mkdir -p "$OUT"

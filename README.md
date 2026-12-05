@@ -6,7 +6,7 @@ shared whiteboard: [relay](https://github.com/larrytao05/relay), vendored unmodi
 users. Write-up: [docs/WRITEUP.md](docs/WRITEUP.md). Results: [docs/SUITE_RESULTS.md](docs/SUITE_RESULTS.md).
 
 **Leaderboard:** https://frontierevals-leaderboard.vercel.app (static site in `leaderboard/`, generated from
-`results/suite-merged`; deploy with `vercel deploy --prod` from `leaderboard/`).
+`results/suite-std` by `scripts/leaderboard_data.py results/suite-std`; deploy with `vercel deploy --prod` from `leaderboard/`).
 
 ## The 20 tasks
 
