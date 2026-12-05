@@ -134,11 +134,16 @@ class ScriptedTeammate:
         from evalenv.geometry import dist_to_rect_edge
         ex, ey = max((a, b), key=lambda p: min(dist_to_rect_edge(p[0], p[1], r) for r in booths))
         tx, ty, tw, th = self.scenario.object(target).rect
-        if ex > tx + tw + 10 and ey < ty + th / 2:  # down, then left into the right edge
-            mid = (ex, ty + th / 2)
-            return [(ex, ey, *mid), (*mid, tx + tw, ty + th / 2)]
-        mid = (tx + tw / 2, ey)  # across, then down into the top edge
-        return [(ex, ey, *mid), (*mid, tx + tw / 2, ty)]
+        cy = ty + th / 2
+        if ex < tx or ex > tx + tw:  # into the nearer side edge
+            side = tx + tw if ex > tx + tw else tx
+            if abs(ey - cy) >= self.scenario.min_segment_len:  # vertical to the centre line, then across
+                return [(ex, ey, ex, cy), (ex, cy, side, cy)]
+            mid = ((ex + side) / 2, ey)
+            return [(ex, ey, *mid), (*mid, side, ey)]
+        edge = ty if ey < ty else ty + th  # directly above or below: straight into the top or bottom edge
+        mid = (ex, (ey + edge) / 2)
+        return [(ex, ey, *mid), (*mid, ex, edge)]
 
     def _step_trigger_met(self, msg: dict[str, Any], trig: dict[str, Any]) -> bool:
         shape = msg.get("shape") or {}
