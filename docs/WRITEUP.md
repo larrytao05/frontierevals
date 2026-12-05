@@ -63,11 +63,11 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 ## Results
 
 Official suite: 10 tasks, 4 models (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small, Kimi-K3.1-Pro), `context`
-policy, exactly 3 trials per task per model, 119 trials. HTTP errors and timeouts before the first model reply count
+policy, exactly 3 trials per task per model, 120 trials. HTTP errors and timeouts before the first model reply count
 as infrastructure failures; they were rerun and are not counted. Per-task tables are in
 [SUITE_RESULTS.md](SUITE_RESULTS.md).
 
-Overall: GLM-5.3-Flash 22/30, DeepSeek-V4.1-Flash 19/30, Kimi-K3.1-Pro 16/30, Inkling-2-small 15/29.
+Overall: GLM-5.3-Flash 22/30, DeepSeek-V4.1-Flash 19/30, Kimi-K3.1-Pro 16/30, Inkling-2-small 15/30.
 
 Pass rate by category (passes/trials, Wilson 95% CI):
 
@@ -78,8 +78,8 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 | repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
 | layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
 | collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
-| nuance | 3/6 (50%, 19-81) | 5/6 (83%, 44-97) | 1/5 (20%, 4-62) | 2/6 (33%, 10-70) |
-| ALL | 19/30 (63%, 46-78) | 22/30 (73%, 56-86) | 15/29 (52%, 34-69) | 16/30 (53%, 36-70) |
+| nuance | 3/6 (50%, 19-81) | 5/6 (83%, 44-97) | 1/6 (17%, 3-56) | 2/6 (33%, 10-70) |
+| ALL | 19/30 (63%, 46-78) | 22/30 (73%, 56-86) | 15/30 (50%, 33-67) | 16/30 (53%, 36-70) |
 
 ## Findings
 
@@ -103,7 +103,7 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    - `collab-05`, two boxes labelled SERVER, so the model should ask which one first: deepseek 3/3, glm 2/3, inkling 3/3, kimi 0/3.
    - `nuance-02`, a later, more specific note from the scripted teammate overrides an earlier broad one: deepseek 3/3, glm 3/3, inkling 1/3, kimi 1/3.
    - `nuance-07`, the scripted teammate says it is restyling the bottom row and asks the model to do only the top
-     row: deepseek 0/3, glm 2/3, inkling 0/2, kimi 1/3.
+     row: deepseek 0/3, glm 2/3, inkling 0/3, kimi 1/3.
 4. **No model is statistically separated from another at this N.**
    With 30 trials per model the Wilson intervals are about ±17 pp. The per-task gaps above are the clearest signal.
 
