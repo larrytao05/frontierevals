@@ -93,8 +93,9 @@ def svg(shapes: list[dict[str, Any]], mark: set[str], mark_color: str) -> str:
         hi = s["id"] in mark
         try:
             if k == "line":
-                c = mark_color if hi else p.get("color", "#1f2937")
-                els.append(f'<line x1="{p["x1"]}" y1="{p["y1"]}" x2="{p["x2"]}" y2="{p["y2"]}" stroke="{c}" stroke-width="{3.5 if hi else 2}" stroke-linecap="round"/>')
+                c = mark_color if hi else html.escape(str(p.get("color", "#1f2937")))
+                x1, y1, x2, y2 = (float(p[a]) for a in ("x1", "y1", "x2", "y2"))
+                els.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{3.5 if hi else 2}" stroke-linecap="round"/>')
             elif k in ("rectangle", "ellipse"):
                 x, y, w, h = (float(p[a]) for a in ("x", "y", "width", "height"))
                 st = f'stroke="{mark_color}" stroke-width="3.5" stroke-dasharray="7 4"' if hi else 'stroke="#64748b" stroke-width="1.2"'
@@ -107,7 +108,7 @@ def svg(shapes: list[dict[str, Any]], mark: set[str], mark_color: str) -> str:
                 x, y, w, h = (float(p.get(a, 0)) for a in ("x", "y", "width", "height"))
                 fs = float(p.get("font_size", 14))
                 lines = wrap(p.get("text", ""), w or 200, fs) if w > 180 else [str(p.get("text", ""))]
-                c = mark_color if hi else p.get("color", "#111827")
+                c = mark_color if hi else html.escape(str(p.get("color", "#111827")))
                 if len(lines) == 1 and w <= 180:
                     els.append(f'<text x="{x + w / 2}" y="{y + h / 2}" font-size="{fs}" fill="{c}" text-anchor="middle" dominant-baseline="central" font-weight="600">{html.escape(lines[0])}</text>')
                 else:
@@ -128,16 +129,24 @@ def load_task_or_none(task_id: str) -> dict[str, Any] | None:
         return None
 
 
+COUNTERACT_TASKS = {"collab-03", "collab-04"}
+
+
 def pick(results: str, model: str, task: str, want: bool | None) -> tuple[str, dict] | None:
     for f in sorted(glob.glob(os.path.join(results, model, task, "*.json"))):
         rec = json.load(open(f))
-        ok = bool((rec.get("scores") or {}).get("success"))
+        sc = rec.get("scores") or {}
+        ok = bool(sc.get("success"))
+        if want is False and task in COUNTERACT_TASKS and sc.get("collab_label") != "counteract":
+            continue
         if rec.get("operations") and (want is None or ok == want):
             return f, rec
     return None
 
 
 def main(results: str) -> None:
+    if not glob.glob(os.path.join(results, "*", "*", "*.json")):
+        sys.exit(f"no trial records under {results}; leaving {OUT} unchanged")
     os.makedirs(OUT, exist_ok=True)
     runs = []
     for model, task, want, blurb in HIGHLIGHTS:
