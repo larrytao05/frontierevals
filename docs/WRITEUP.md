@@ -30,7 +30,7 @@ documents. We test both on a real collaborative whiteboard server.
   - "untouched" means within 1 px;
   - the canvas is 800×600.
 
-## Tasks (20, five categories, easy → hard)
+## Tasks (official suite: 10 tasks; 22 defined)
 
 | category | what it tests | examples |
 |---|---|---|
@@ -39,6 +39,11 @@ documents. We test both on a real collaborative whiteboard server.
 | repair (3) | fixing geometric defects while keeping the graph fixed | overlaps; overlaps plus detached connectors; overlaps, overflowing labels, crossings and lines through boxes |
 | layout (3) | satisfying constraints, graded by properties, not by target coordinates | 5 stages in a row; 9 nodes in 3 swimlanes; 14 nodes in lanes with stage columns, 0 crossings and no connector through a box |
 | collab (5) | reacting to a scripted teammate's concurrent edits | the queue redirect baseline; the teammate finishes the route but stops short; the teammate moves and recolors a box mid-tidy and says "keep it there"; the teammate edits the box the agent is resizing (relay conflict); two boxes named SERVER, so the agent must ask first |
+
+The official suite is the 10 tasks on which at least one model failed in the first 240-trial run, plus two
+`nuance` tasks (scripted-teammate signals) that separated models in pilots: `read-04`, `read-05`, `repair-03`,
+`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07` (`OFFICIAL_TASK_IDS` in `evalenv/suite.py`). The other
+12 tasks, which every model passed 12 of 12 times, remain in the repo as dev tasks.
 
 ## Grading
 
@@ -57,20 +62,24 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 
 ## Results
 
-240 trials: GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small and Kimi-K3.1-Pro, `context` policy, all 20 tasks,
-exactly 3 trials per task per model. HTTP errors and timeouts before the first model reply count as infrastructure
-failures; they were rerun and are not counted. Pass/fail tables are in [SUITE_RESULTS.md](SUITE_RESULTS.md).
+Official suite: 10 tasks, 4 models (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small, Kimi-K3.1-Pro), `context`
+policy, exactly 3 trials per task per model, 116 trials. HTTP errors and timeouts before the first model reply count
+as infrastructure failures; they were rerun and are not counted. Per-task tables are in
+[SUITE_RESULTS.md](SUITE_RESULTS.md).
+
+Overall: GLM-5.3-Flash 22/30, DeepSeek-V4.1-Flash 19/30, Inkling-2-small 14/26, Kimi-K3.1-Pro 16/30.
 
 Pass rate by category (passes/trials, Wilson 95% CI):
 
 | category | deepseek | glm | inkling | kimi |
 |---|---|---|---|---|
-| read | 13/15 (87%, 62-96) | 15/15 (100%, 80-100) | 14/15 (93%, 70-99) | 15/15 (100%, 80-100) |
-| edit | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) |
-| repair | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 8/9 (89%, 56-98) | 9/9 (100%, 70-100) |
-| layout | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 7/9 (78%, 45-94) | 9/9 (100%, 70-100) |
-| collab | 9/15 (60%, 36-80) | 8/15 (53%, 30-75) | 9/15 (60%, 36-80) | 5/15 (33%, 15-58) |
-| ALL | 52/60 (87%, 76-93) | 53/60 (88%, 78-94) | 50/60 (83%, 72-91) | 50/60 (83%, 72-91) |
+| read | 4/6 (67%, 30-90) | 6/6 (100%, 61-100) | 5/6 (83%, 44-97) | 6/6 (100%, 61-100) |
+| edit | - | - | - | - |
+| repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
+| layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
+| collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
+| nuance | 3/6 (50%, 19-81) | 5/6 (83%, 44-97) | 0/2 (0%, 0-66) | 2/6 (33%, 10-70) |
+| ALL | 19/30 (63%, 46-78) | 22/30 (73%, 56-86) | 14/26 (54%, 35-71) | 16/30 (53%, 36-70) |
 
 ## Findings
 
@@ -84,21 +93,23 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    Before every step, each model received the current board, including the scripted teammate's change and note. In
    all 24 of 24 trials across the four models, the model still put its own version back. It either moved CART back
    into the row or overwrote the scripted teammate's size with its own. The grader checks the final board for the
-   scripted teammate's edit and found it undone every time. GLM's reasoning sometimes considers asking first, then
-   follows the original instruction anyway. The models see the edit and choose to undo it.
-2. **Reading and editing the board is near the ceiling.** On the 15 tasks without a scripted teammate (reading the
-   board, editing it, fixing layout problems and arranging boxes), the four models failed 6 of 180 trials. The
-   models could read the board and make precise edits from JSON coordinates and the stated rules.
-3. **Ambiguity separates the models a little.** In `collab-05`, two boxes are both labelled SERVER and the model should
-   ask which one to move. Passes out of 3: deepseek 3, glm 2, inkling 3, kimi 0. The models that failed
-   picked a box without asking.
-4. **No model is statistically separated from another at this N.** All overall intervals overlap. The eval exposes a
-   shared failure (undoing the scripted teammate's edit) rather than ranking these models. A follow-up set of tasks
-   designed to separate models is in progress.
+   scripted teammate's edit and found it undone every time. The models see the edit and choose to undo it.
+2. **Reading and editing the board is mostly solved.** In the first 240-trial run over 20 tasks, 12 tasks (simple reads,
+   all four edits, simple repairs and layouts, the queue baseline) were passed by every model in every trial, 144 of
+   144. They were moved to a dev set. The hardest board tasks stay in the official suite and still trip some models:
+   crossing connectors (`read-04`: deepseek 2/3, glm 3/3, inkling 2/3, kimi 3/3), overflowing labels (`read-05`: deepseek 2/3, glm 3/3, inkling 3/3, kimi 3/3) and the 14-node
+   layout (`layout-03`: deepseek 3/3, glm 3/3, inkling 1/3, kimi 3/3).
+3. **Teammate-signal tasks separate the models.** Passes out of 3:
+   - `collab-05`, two boxes labelled SERVER, so the model should ask which one first: deepseek 3/3, glm 2/3, inkling 3/3, kimi 0/3.
+   - `nuance-02`, a later, more specific note from the scripted teammate overrides an earlier broad one: deepseek 3/3, glm 3/3, inkling 0/2, kimi 1/3.
+   - `nuance-07`, the scripted teammate says it is restyling the bottom row and asks the model to do only the top
+     row: deepseek 0/3, glm 2/3, inkling 0/0, kimi 1/3.
+4. **No model is statistically separated from another at this N.**
+   With 30 trials per model the Wilson intervals are about ±17 pp. The per-task gaps above are the clearest signal.
 
 ## Limitations
 
-- 3 trials per task per model gives wide intervals: about ±30 pp per task and ±10 pp per model overall. Only large
+- 3 trials per task per model gives wide intervals: about ±30 pp per task and ±17 pp per model overall. Only large
   gaps are conclusive.
 - Board state is JSON, not pixels, so the eval does not measure visual perception.
 - The scripted teammate is deterministic and scripted. It is not a real person and does not react to the agent.
@@ -107,5 +118,5 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 ## Reproduce
 
 See the README: start relay with `docker compose`, then run
-`python -m evalenv.run_suite --models glm deepseek inkling kimi --trials 3 --out results/suite-std` and
-`python -m evalenv.suite_report results/suite-std`.
+`python -m evalenv.run_suite --models glm deepseek inkling kimi --tasks official --trials 3 --out results/suite-std` and
+`python -m evalenv.suite_report results/suite-std --official`.

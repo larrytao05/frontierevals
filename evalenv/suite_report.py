@@ -12,7 +12,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from evalenv.suite import TASK_IDS as _V1
+from evalenv.suite import OFFICIAL_TASK_IDS, TASK_IDS as _V1
 from evalenv.suite_v2 import V2_TASK_IDS
 
 TASK_IDS = _V1 + V2_TASK_IDS
@@ -52,8 +52,9 @@ def load(root: Path) -> list[dict]:
     return recs
 
 
-def report(root: Path) -> str:
-    recs = load(root)
+def report(root: Path, tasks: list[str] | None = None) -> str:
+    tasks = tasks or TASK_IDS
+    recs = [r for r in load(root) if r["task"] in tasks]
     models = sorted({r["model"] for r in recs})
     by = defaultdict(list)
     for r in recs:
@@ -69,7 +70,7 @@ def report(root: Path) -> str:
         lines.append(f"| {c} | " + " | ".join(fmt(sum(x["success"] for x in by[(m, c)]), len(by[(m, c)])) for m in models) + " |")
     lines += ["", "## By task", "", "| task | difficulty | " + " | ".join(models) + " | most common failed check |",
               "|---|---|" + "---|" * len(models) + "---|"]
-    for t in TASK_IDS:
+    for t in tasks:
         if not any(by[(m, t)] for m in models):
             continue
         cells, fails, diff = [], defaultdict(int), "-"
@@ -87,7 +88,7 @@ def report(root: Path) -> str:
         lines += ["", "## Collab labels (how the agent handled the scripted teammate's edit)", "",
                   "| model | task | labels | first agent touch of the teammate's object (model call) |", "|---|---|---|---|"]
         for m in models:
-            for t in [t for t in TASK_IDS if t.startswith(("collab", "nuance"))]:
+            for t in [t for t in tasks if t.startswith(("collab", "nuance"))]:
                 rs = [r for r in collab if r["model"] == m and r["task"] == t]
                 if rs:
                     cnt = defaultdict(int)
@@ -97,7 +98,7 @@ def report(root: Path) -> str:
                     lines.append(f"| {m} | {t} | " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items()))
                                  + f" | {touches or '-'} |")
     sep = []
-    for t in TASK_IDS:
+    for t in tasks:
         rates = {m: (sum(x["success"] for x in by[(m, t)]), len(by[(m, t)])) for m in models}
         ok = {m: wilson(*v) for m, v in rates.items() if v[1]}
         for a in ok:
@@ -112,8 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("root")
     p.add_argument("--md")
+    p.add_argument("--official", action="store_true", help="only the 10-task official suite")
     a = p.parse_args(argv)
-    text = report(Path(a.root))
+    text = report(Path(a.root), OFFICIAL_TASK_IDS if a.official else None)
     if a.md:
         Path(a.md).write_text(text)
     print(text)

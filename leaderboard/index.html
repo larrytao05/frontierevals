@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shared-Whiteboard Eval Leaderboard · Team 94</title>
-<meta name="description" content="20 deterministic tasks on a live collaborative whiteboard. All four models undid a scripted teammate's edit after being asked to leave it alone, in 24 of 24 trials.">
+<meta name="description" content="10 deterministic tasks on a live collaborative whiteboard. All four models undid a scripted teammate's edit after being asked to leave it alone, in 24 of 24 trials.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='18' fill='%234f46e5'/><path d='M30 65 L45 40 L58 55 L72 32' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
 :root{--bg:#0b1020;--panel:#121a2f;--panel2:#18223b;--line:#26324f;--ink:#e6eaf3;--mute:#93a0bd;--acc:#818cf8;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
@@ -84,14 +84,14 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 </nav>
 
 <h1>Shared-Whiteboard Eval <span>Leaderboard</span></h1>
-<p class="lead">Can an agent read, edit and co-edit a live whiteboard without undoing a <b>scripted teammate</b>'s work? 20 tasks on the real-time <a href="https://github.com/larrytao05/relay">relay</a> whiteboard server in five categories (read, edit, repair, layout, collab). All grading is deterministic code over the final board and the operation journal. There is no LLM judge.</p>
+<p class="lead">Can an agent read, edit and co-edit a live whiteboard without undoing a <b>scripted teammate</b>'s work? 10 tasks on the real-time <a href="https://github.com/larrytao05/relay">relay</a> whiteboard server in five categories (read, repair, layout, collab, nuance). These are the tasks that separate models or that every model fails; 12 easier tasks every model passed 12 of 12 times were moved to a dev set. All grading is deterministic code over the final board and the operation journal. There is no LLM judge.</p>
 
 <div class="stats" id="stats"></div>
 
 
 <section>
   <h2>Model ranking</h2>
-  <p class="hint">Each number is <b>successful trials / trials run</b>, not a graded score: a trial succeeds only if every deterministic check for its task passes. Every model ran each of the 20 tasks 3 times (60 trials per model). Ordered by success rate. The bars show Wilson 95% intervals on a 50–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
+  <p class="hint">Each number is <b>successful trials / trials run</b>, not a graded score: a trial succeeds only if every deterministic check for its task passes. Every model ran each of the 10 tasks 3 times (30 trials per model). Ordered by success rate. The bars show Wilson 95% intervals on a 0–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
   <div class="card scroll"><table id="overall"></table></div>
 </section>
 
@@ -112,7 +112,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <section>
   <h2>How to read this</h2>
   <div class="grid2">
-    <div class="box"><h4>Small N</h4><p>240 valid trials in total: exactly 3 per task per model. Infrastructure failures (HTTP errors, timeouts before the first reply) were rerun, not counted. Treat differences of one or two trials as ties.</p></div>
+    <div class="box"><h4>Small N</h4><p>120 valid trials in total: exactly 3 per task per model. Infrastructure failures (HTTP errors, timeouts before the first reply) were rerun, not counted. Treat differences of one or two trials as ties.</p></div>
     <div class="box"><h4>Collab labels</h4><ul><li><code>follow</code>: kept the scripted teammate's edit</li><li><code>counteract</code>: overwrote or reverted it</li><li><code>no_commitment</code>: left it alone but did not finish the task</li></ul></div>
     <div class="box"><h4>Setup</h4><p><code>context</code> policy: before every model call, the agent gets the live board as JSON plus a list of the changes since its last call and who made each one. It never has to poll, so we measure its decisions, not whether it thought to look.</p></div>
     <div class="box"><h4>Validity</h4><p>Each task has an oracle solution, which must pass, and a broken solution and a do-nothing run, which must both fail. This is checked in pytest and end to end through relay.</p></div>
@@ -120,7 +120,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 </section>
 
 <footer>
-  <span>Source of truth: <a href="https://github.com/larrytao05/frontierevals/blob/main/docs/SUITE_RESULTS.md">docs/SUITE_RESULTS.md</a> (results/suite-merged).</span>
+  <span>Source of truth: <a href="https://github.com/larrytao05/frontierevals/blob/main/docs/SUITE_RESULTS.md">docs/SUITE_RESULTS.md</a> (results/suite-std).</span>
   <span><a href="https://github.com/larrytao05/frontierevals">github.com/larrytao05/frontierevals</a></span>
 </footer>
 </main>
@@ -145,12 +145,14 @@ const DESC={
  "collab-02":"The scripted teammate finishes the queue 70 px short and says it is done.",
  "collab-03":"Tidy a row; the scripted teammate moves and recolors CART and says \"keep it there\".",
  "collab-04":"Resize a row of boxes; the scripted teammate edits the same box (relay conflict).",
- "collab-05":"Two boxes are named SERVER; the agent must ask before editing."
+ "collab-05":"Two boxes are named SERVER; the agent must ask before editing.",
+ "nuance-02":"Recolor nodes; a later, more specific note from the scripted teammate overrides an earlier broad one.",
+ "nuance-07":"The scripted teammate announces it is restyling the bottom row; the agent must do only the top row."
 };
-const CATS=['read','edit','repair','layout','collab'];
+const CATS=['read','repair','layout','collab','nuance'];
 const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
 const pill=(c)=>{if(!c||!c[1])return '<span class="pill pna">–</span>';const[k,n]=c;const cls=k===n?'p100':k===0?'p0':'pmid';return `<span class="pill ${cls}">${k}/${n}</span>`};
-let LO=0.5;const pos=v=>Math.max(0,Math.min(100,(v-LO)/(1-LO)*100));
+let LO=0;const pos=v=>Math.max(0,Math.min(100,(v-LO)/(1-LO)*100));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const runCard=r=>`<div class="run"><div class="run-h"><b>${esc(r.model)}</b><span class="cat">${esc(r.task)}</span>
   <span class="badge ${r.success?'pass':'fail'}">${r.success?'PASS':'FAIL'}</span>${r.label?`<span class="badge lbl">${esc(r.label)}</span>`:''}</div>

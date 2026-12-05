@@ -15,7 +15,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from evalenv.suite import TASK_IDS
+from evalenv.suite import OFFICIAL_TASK_IDS, TASK_IDS
 from evalenv.suite_v2 import V2_TASK_IDS
 
 MODELS = {
@@ -72,7 +72,7 @@ async def one(sem: asyncio.Semaphore, model_key: str, task: str, out: Path, poli
 
 
 async def run(args: argparse.Namespace) -> None:
-    tasks = {"all": TASK_IDS, "v2": V2_TASK_IDS}.get(args.tasks[0], args.tasks) if len(args.tasks) == 1 else args.tasks
+    tasks = {"all": TASK_IDS, "v2": V2_TASK_IDS, "official": OFFICIAL_TASK_IDS}.get(args.tasks[0], args.tasks) if len(args.tasks) == 1 else args.tasks
     out = Path(args.out)
     for attempt in range(args.max_rounds):
         jobs = []
@@ -90,7 +90,7 @@ async def run(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--models", nargs="+", choices=list(MODELS), default=["glm"])
-    p.add_argument("--tasks", nargs="+", default=["all"], help="task ids, or `all` (the 20-task suite) or `v2` (nuance tasks)")
+    p.add_argument("--tasks", nargs="+", default=["all"], help="task ids, or `all` (the 20-task suite) or `official` (the 10-task official suite) or `v2` (nuance tasks)")
     p.add_argument("--trials", type=int, default=3)
     p.add_argument("--policy", default="context")
     p.add_argument("--default-concurrency", type=int, default=4)

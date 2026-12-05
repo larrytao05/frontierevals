@@ -1,4 +1,4 @@
-# frontierevals: shared-whiteboard eval (20 tasks)
+# frontierevals: shared-whiteboard eval (10-task official suite)
 
 Team 94, Frontier AI Evals Hackathon. A deterministic eval of agents working on a live,
 shared whiteboard: [relay](https://github.com/larrytao05/relay), vendored unmodified at
@@ -8,7 +8,15 @@ users. Write-up: [docs/WRITEUP.md](docs/WRITEUP.md). Results: [docs/SUITE_RESULT
 **Leaderboard:** https://frontierevals-leaderboard.vercel.app (static site in `leaderboard/`, generated from
 `results/suite-std` by `scripts/leaderboard_data.py results/suite-std`; deploy with `vercel deploy --prod` from `leaderboard/`).
 
-## The 20 tasks
+## Tasks
+
+**Official suite (10 tasks, `OFFICIAL_TASK_IDS` in `evalenv/suite.py`):** `read-04`, `read-05`, `repair-03`,
+`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07`. These are the tasks on which at least one model failed
+in the first 240-trial run over all 20 original tasks, plus two `nuance` tasks (`evalenv/suite_v2.py`) that separated
+models in pilots. The other 12 original tasks were passed by every model in every trial and remain as dev tasks
+(`--tasks all` runs the 20 original tasks).
+
+The original 20:
 
 Five categories: `read` (5), `edit` (4), `repair` (3), `layout` (3) and `collab` (5), from easy to hard.
 They are defined in `evalenv/suite.py`. `collab-01/02` are the original queue tasks described below.
@@ -24,8 +32,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest                                       # geometry, graders, oracle/broken/null per task
 .venv/bin/python -m evalenv.run_task --task edit-04 --policy oracle --out results/check   # end to end, no model
 export OPENAI_API_KEY='wk-….ws-…'                      # Team 94 Modal proxy token
-.venv/bin/python -m evalenv.run_suite --models glm deepseek inkling --trials 3 --out results/suite-std
-.venv/bin/python -m evalenv.suite_report results/suite-std --md docs/SUITE_RESULTS.md
+.venv/bin/python -m evalenv.run_suite --models glm deepseek inkling kimi --tasks official --trials 3 --out results/suite-std
+.venv/bin/python -m evalenv.suite_report results/suite-std --official --md docs/SUITE_RESULTS.md
 ```
 
 `run_task --viewer USER:PASS --start-delay 15` invites a relay user as an observer, so you can watch
