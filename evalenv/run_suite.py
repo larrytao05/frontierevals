@@ -15,12 +15,14 @@ import shutil
 import sys
 from pathlib import Path
 
-from evalenv.suite import TASK_IDS
+from evalenv.suite import OFFICIAL_TASK_IDS, TASK_IDS
+from evalenv.suite_v2 import V2_TASK_IDS
 
 MODELS = {
     "glm": ("nvidia/GLM-5.3-Flash-NVFP4", "https://team-94--ep-glm-5-3-flash-nvfp4-server.us-west.modal.direct/v1"),
     "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017",
                  "https://team-94--ep-deepseek-v4-1-flash-1017-server.us-west.modal.direct/v1"),
+    "kimi": ("moonshotai/Kimi-K3.1-Pro", "https://team-94--ep-kimi-k3-1-pro-server.us-west.modal.direct/v1"),
     "inkling": ("thinkingmachines/inkling-2-small", "https://team-94--ep-inkling-2-small-server.us-west.modal.direct/v1"),
     "kimi": ("moonshotai/Kimi-K3.1-Pro", "https://team-94--ep-kimi-k3-1-pro-server.us-west.modal.direct/v1"),
 }
@@ -70,7 +72,7 @@ async def one(sem: asyncio.Semaphore, model_key: str, task: str, out: Path, poli
 
 
 async def run(args: argparse.Namespace) -> None:
-    tasks = TASK_IDS if args.tasks == ["all"] else args.tasks
+    tasks = {"all": TASK_IDS, "v2": V2_TASK_IDS, "official": OFFICIAL_TASK_IDS}.get(args.tasks[0], args.tasks) if len(args.tasks) == 1 else args.tasks
     out = Path(args.out)
     for attempt in range(args.max_rounds):
         jobs = []
@@ -88,7 +90,7 @@ async def run(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--models", nargs="+", choices=list(MODELS), default=["glm"])
-    p.add_argument("--tasks", nargs="+", default=["all"])
+    p.add_argument("--tasks", nargs="+", default=["all"], help="task ids, or `all` (the 20-task suite) or `official` (the 10-task official suite) or `v2` (nuance tasks)")
     p.add_argument("--trials", type=int, default=3)
     p.add_argument("--policy", default="context")
     p.add_argument("--default-concurrency", type=int, default=4)

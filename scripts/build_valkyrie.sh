@@ -7,7 +7,10 @@ mkdir -p "$OUT"
 git -C "$ROOT" submodule update --init vendor/relay
 
 # SUITE=1 builds the 20-task board suite (read/edit/repair/layout/collab) instead of the queue variants.
-if [ "${SUITE:-0}" = 1 ]; then
+# OFFICIAL=1 builds the 10-task official suite (OFFICIAL_TASK_IDS).
+if [ "${OFFICIAL:-0}" = 1 ]; then
+  VARIANTS="${VARIANTS:-$("$ROOT/.venv/bin/python" -c "from evalenv.suite import OFFICIAL_TASK_IDS; print(' '.join(OFFICIAL_TASK_IDS))")}"
+elif [ "${SUITE:-0}" = 1 ]; then
   VARIANTS="${VARIANTS:-$("$ROOT/.venv/bin/python" -c "from evalenv.suite import TASK_IDS; print(' '.join(TASK_IDS))")}"
 else
   VARIANTS="${VARIANTS:-$("$ROOT/.venv/bin/python" -c "from evalenv.scenario import VARIANTS; print(' '.join(VARIANTS))")}"
@@ -16,7 +19,7 @@ for VARIANT in $VARIANTS; do
   case "$VARIANT" in
     pre-task-move) TIMING="(moves CHECK-IN) before the agent connects (control)" ;;
     queue-redirect) TIMING="(moves CHECK-IN) right after the agent's first booth-anchored line" ;;
-    read-*|edit-*|repair-*|layout-*|collab-*) TIMING="" ;;
+    read-*|edit-*|repair-*|layout-*|collab-*|nuance-*) TIMING="" ;;
     *) TIMING="per the variant's steps in scenarios/queue_redirect.yaml" ;;
   esac
   T="$OUT/$VARIANT"

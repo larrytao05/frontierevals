@@ -9,7 +9,7 @@ bash /opt/eval/valkyrie/start_services.sh || { echo "service startup failed" >&2
 cd /opt/eval
 RELAY_ARGS=(--relay-url http://127.0.0.1:3001 --db-url postgresql://whiteboard:whiteboard@127.0.0.1:5432/whiteboard)
 case "$VARIANT" in
-  read-*|edit-*|repair-*|layout-*|collab-*)
+  read-*|edit-*|repair-*|layout-*|collab-*|nuance-*)
     /opt/eval/.venv/bin/python -m evalenv.run_task --task "$VARIANT" --policy "$POLICY" --model "$MODEL" \
       --base-url "$BASE_URL" "${RELAY_ARGS[@]}" --out "$OUT/trial.json" ;;
   *)
