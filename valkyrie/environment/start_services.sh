@@ -22,8 +22,9 @@ for migration in /opt/relay/server/migrations/*.sql; do
 done
 
 if ! curl -fsS http://127.0.0.1:3001/health >/dev/null 2>&1; then
-  (cd /opt/relay/server && setsid nohup /opt/eval/.venv/bin/uvicorn app.main:app \
-     --host 127.0.0.1 --port 3001 --workers 1 >"$LOG_DIR/relay.log" 2>&1 &)
+  # Detach fully: no inherited stdout/stderr, or callers piping our output (run.sh | tee) never see EOF.
+  (cd /opt/relay/server && exec setsid /opt/eval/.venv/bin/uvicorn app.main:app \
+     --host 127.0.0.1 --port 3001 --workers 1) >"$LOG_DIR/relay.log" 2>&1 </dev/null &
 fi
 for _ in $(seq 1 60); do
   curl -fsS http://127.0.0.1:3001/health >/dev/null 2>&1 && { echo "relay healthy"; exit 0; }
