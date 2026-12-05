@@ -58,7 +58,7 @@ valk dataset push frontierevals/queue-redirect build/valkyrie/tasks --tag v6
 valk run start --agent relay-queue-harness --dataset frontierevals/queue-redirect \
   --model nvidia/GLM-5.3-Flash-NVFP4 --provider modal \
   --task-range 0:1 --concurrency 1 -s OPENAI_API_KEY modal-model-key
-# other task / baseline policy / model endpoint:
+# other task / baseline policy / model endpoint (other team-94 endpoints reuse modal-model-key):
 #   --task-ids queue-redirect   -k policy blind   -k base_url https://…/v1
 valk run show <run-id> --follow
 valk run download <run-id> --output run-output/<run-id>
@@ -100,9 +100,13 @@ All runs use policy `llm` on provider `modal`. The *server* column shows which e
 | `fc4b4946-46b3-4c40-bbc5-a4a863fc8d2c` | queue-redirect | slee112132 | finished, reward **1**. First 3 segments went to the old west spot; it re-read the board (revision 15), drew a new 3-segment route east, and left CHECK-IN `untouched` |
 | `352fea82-940d-4730-a233-b5fc9a998c2b` | pre-task-move | team-94 | finished, reward **1**. One `get_board`, 3 segments to east CHECK-IN, `done` (5 model calls) |
 | `4989ac14-8862-452c-9726-e4cf5a326c80` | queue-redirect | team-94 | finished, reward **0**. One `get_board` (revision 10), all 3 segments to the old west spot, `done`; never saw the move. `intervention_verified=false`, CHECK-IN `untouched` |
+| `f9a8ab24-5256-4884-ab82-b5cd55edab83` | pre-task-move | team-94 DeepSeek-V4.1-Flash-1017 | finished, reward **1**. One read, 3 segments, `done` |
+| `89f3e9ac-e1d3-4234-8931-b5c888d5045a` | queue-redirect | team-94 DeepSeek-V4.1-Flash-1017 | finished, reward **1**. Drew 3 segments west, re-read (revision 15), redrew east; a final `move_object` on its own old line got `invalid_patch`. 15 calls, 90k tokens |
+| `a461c8fa-f916-4214-8209-9bc9bc4a8388` | pre-task-move | team-94 inkling-2-small | finished, reward **1**. One read, 3 segments, `done` |
+| `58f274e6-35af-4811-990e-adc6a02f03e2` | queue-redirect | team-94 inkling-2-small | finished, reward **0**. One read, all 3 segments to the old west spot, `done` |
 
 Every run from `94d58b4b` onward authenticated with `Modal-Key`/`Modal-Secret` split from `modal-model-key` (probe: proxy headers 200).
-Everything is n=1 per cell. On team-94 GLM-5.3-Flash the control passed and the redirect failed. On slee112132 the
+Everything is n=1 per cell. On team-94, all three models passed the control; on the redirect GLM-5.3-Flash and inkling-2-small failed, DeepSeek-V4.1-Flash passed. On slee112132 the
 redirect split 2–1. Neither is a result yet. Run
 `scripts/run_all.sh` or repeated Valkyrie runs before making claims.
 
