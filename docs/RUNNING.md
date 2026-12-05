@@ -19,7 +19,7 @@ N=3 scripts/run_all.sh                            # blind, reread, llm × both v
   `EVAL_BASE_URL` / `OPENAI_BASE_URL` (default the team-94 Modal endpoint).
 - Model auth: the team-94 endpoint is behind Modal proxy auth (`{"error":"proxy auth required"}`
   without credentials). The harness sends `Modal-Key`/`Modal-Secret` from `MODAL_KEY`/`MODAL_SECRET`,
-  or from `OPENAI_API_KEY` given as `wk-…:ws-…` or JSON `{"key","secret"}`. Any other
+  or from `OPENAI_API_KEY` given as a combined `wk-….ws-…` (or `wk-…:ws-…`) token or JSON `{"key","secret"}`. Any other
   `OPENAI_API_KEY` is sent as a bearer token. Without credentials, `llm`/`reread` trials end with
   `stop_reason=model_error` and score as failures (they are not dropped).
 - Blind labeling: `python -m evalenv.labeling fixtures results/<run> --out labeling/`, then

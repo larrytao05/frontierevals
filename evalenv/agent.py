@@ -225,7 +225,7 @@ def model_client_kwargs(api_key: str | None = None) -> dict[str, Any]:
     """Auth for OpenAI-compatible servers, including Modal proxy-auth endpoints.
 
     Modal endpoints with proxy auth want `Modal-Key`/`Modal-Secret` headers. Those come from
-    MODAL_KEY/MODAL_SECRET, or from an OPENAI_API_KEY of the form `wk-...:ws-...` (or a JSON
+    MODAL_KEY/MODAL_SECRET, or from an OPENAI_API_KEY of the form `wk-....ws-...` or `wk-...:ws-...` (or a JSON
     object with `key`/`secret`). Any other OPENAI_API_KEY value is sent as a bearer token.
     """
     key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
@@ -239,8 +239,12 @@ def model_client_kwargs(api_key: str | None = None) -> dict[str, Any]:
                 modal_secret = obj.get("secret") or obj.get("MODAL_SECRET") or obj.get("token_secret")
             except json.JSONDecodeError:
                 pass
-        elif ":" in stripped and stripped.startswith("wk-"):
-            modal_key, modal_secret = stripped.split(":", 1)
+        elif stripped.startswith("wk-"):
+            for sep in (".ws-", ":ws-", ":"):
+                if sep in stripped:
+                    modal_key, rest = stripped.split(sep, 1)
+                    modal_secret = ("ws-" + rest) if sep.endswith("ws-") else rest
+                    break
     headers = {"Modal-Key": modal_key, "Modal-Secret": modal_secret} if modal_key and modal_secret else {}
     return {"api_key": key or "unused", "default_headers": headers}
 
@@ -249,7 +253,7 @@ def _key_shape(key: str) -> dict[str, Any]:
     """Non-secret description of a credential's format, for debugging auth failures."""
     k = key.strip()
     prefix = k[:3] if k[:3] in ("wk-", "ws-", "sk-", "ak-", "as-") else ("{" if k.startswith("{") else "other")
-    return {"present": bool(k), "length": len(k), "prefix": prefix, "has_colon": ":" in k,
+    return {"present": bool(k), "length": len(k), "prefix": prefix, "has_colon": ":" in k, "has_dot_ws": ".ws-" in k,
             "has_whitespace": any(c.isspace() for c in k)}
 
 
