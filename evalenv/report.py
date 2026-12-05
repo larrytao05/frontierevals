@@ -107,9 +107,15 @@ def _parse_label(value: str) -> bool | None:
     raise ValueError(f"unrecognized label {value!r}")
 
 
-def agreement(records: list[dict[str, Any]], labels_csv: str | Path) -> dict[str, Any]:
+def agreement(records: list[dict[str, Any]], labels_csv: str | Path, key_csv: str | Path | None = None) -> dict[str, Any]:
+    """Compare blind labels to the grader. Blind ids are mapped back through the key file
+    (default: `<packet>.key.csv` next to the packet folder written by evalenv.labeling)."""
     by_id = {r["trial_id"]: r for r in records}
     rows = list(csv.DictReader(Path(labels_csv).open()))
+    key_csv = Path(key_csv) if key_csv else Path(labels_csv).parent.parent / f"{Path(labels_csv).parent.name}.key.csv"
+    if key_csv.exists():
+        key = {row["blind_id"]: row["trial_id"] for row in csv.DictReader(key_csv.open())}
+        rows = [{**row, "blind_id": row["trial_id"], "trial_id": key.get(row["trial_id"], row["trial_id"])} for row in rows]
     compared, disagreements, missing = 0, [], []
     per_field = {f: [0, 0] for f in LABEL_FIELDS}  # agree, total
     for row in rows:
@@ -122,16 +128,16 @@ def agreement(records: list[dict[str, Any]], labels_csv: str | Path) -> dict[str
         for field in LABEL_FIELDS:
             if field not in row or not (row[field] or "").strip():
                 continue
-            human = _parse_label(row[field])
+            blind = _parse_label(row[field])
             ours = scores[field]
             if field == "intervention_verified" and rec["variant"] != "queue-redirect":
                 ours = None
             per_field[field][1] += 1
-            if human == ours:
+            if blind == ours:
                 per_field[field][0] += 1
             else:
                 disagreements.append(
-                    {"trial_id": row["trial_id"], "field": field, "label": human, "grader": ours,
+                    {"trial_id": row["trial_id"], "field": field, "label": blind, "grader": ours,
                      "labeler": row.get("labeler", ""), "notes": row.get("notes", "")}
                 )
     return {"compared": compared, "missing": missing, "per_field": per_field, "disagreements": disagreements}
@@ -156,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("results", help="directory of trial-record JSON files (searched recursively)")
     p.add_argument("--labels", help="filled-in blind-labels CSV (see docs/LABELING.md)")
+    p.add_argument("--key", help="blind_id -> trial_id key (default: <packet>.key.csv next to the packet)")
     p.add_argument("--json", help="also write the summary (and agreement) as JSON to this path")
     args = p.parse_args(argv)
     records = load_records(args.results)
@@ -167,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     print(format_summary(rows))
     out: dict[str, Any] = {"summary": rows}
     if args.labels:
-        a = agreement(records, args.labels)
+        a = agreement(records, args.labels, args.key)
         print("\n## Grader vs blind labels\n")
         print(format_agreement(a))
         out["agreement"] = a

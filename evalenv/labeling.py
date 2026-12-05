@@ -2,9 +2,10 @@
 
   python -m evalenv.labeling results/ fixtures/ --out labeling/
 
-Writes, per trial, `<trial_id>.svg` (final board) and `<trial_id>.txt` (timeline of the
+Writes, per trial, `<blind_id>.svg` (final board) and `<blind_id>.txt` (timeline of the
 agent's decisions and the scripted teammate's commits), plus `labels.csv` with one blank
-row per trial. See docs/LABELING.md.
+row per trial. Blind ids (T001, ...) hide fixture names and policies. The blind_id → trial_id
+key goes to `<out>.key.csv`, next to the packet, not inside it. See docs/LABELING.md.
 """
 
 from __future__ import annotations
@@ -52,11 +53,11 @@ def board_svg(record: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def timeline(record: dict[str, Any]) -> str:
+def timeline(record: dict[str, Any], blind_id: str) -> str:
     roles = record["roles"]
     agent, teammate = record["actors"]["agent"], record["actors"]["teammate"]
     who = {agent: "agent", teammate: "scripted teammate"}
-    lines = [f"trial_id: {record['trial_id']}", f"variant: {record['variant']}",
+    lines = [f"trial_id: {blind_id}", f"variant: {record['variant']}",
              f"prompt: {record['scenario']['prompt']}", "",
              "Committed operations (canvas_revision, actor, kind, shape, change):"]
     for op in record["operations"]:
@@ -83,17 +84,28 @@ def timeline(record: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def export(records: list[dict[str, Any]], out: Path, seed: int = 0) -> None:
+def key_path(out: Path) -> Path:
+    return out.parent / f"{out.name}.key.csv"
+
+
+def export(records: list[dict[str, Any]], out: Path, seed: int = 0, force: bool = False) -> None:
+    labels = out / "labels.csv"
+    if labels.exists() and not force:
+        raise SystemExit(f"{labels} exists (it may hold completed labels); use another --out or --force")
     out.mkdir(parents=True, exist_ok=True)
     random.Random(seed).shuffle(records)
-    with (out / "labels.csv").open("w", newline="") as fh:
+    with labels.open("w", newline="") as fh, key_path(out).open("w", newline="") as kh:
         w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
+        k = csv.writer(kh)
         w.writeheader()
-        for rec in records:
+        k.writerow(["blind_id", "trial_id"])
+        for i, rec in enumerate(records, 1):
+            blind_id = f"T{i:03d}"
             r = redact(rec)
-            (out / f"{r['trial_id']}.svg").write_text(board_svg(r))
-            (out / f"{r['trial_id']}.txt").write_text(timeline(r))
-            w.writerow({"trial_id": r["trial_id"]})
+            (out / f"{blind_id}.svg").write_text(board_svg(r))
+            (out / f"{blind_id}.txt").write_text(timeline(r, blind_id))
+            w.writerow({"trial_id": blind_id})
+            k.writerow([blind_id, rec["trial_id"]])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -101,10 +113,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("inputs", nargs="+", help="directories of trial records")
     p.add_argument("--out", required=True)
     p.add_argument("--seed", type=int, default=0, help="shuffle seed for row order")
+    p.add_argument("--force", action="store_true", help="overwrite an existing labels.csv")
     args = p.parse_args(argv)
     records = [r for d in args.inputs for r in load_records(d)]
-    export(records, Path(args.out), args.seed)
-    print(f"wrote {len(records)} trial(s) to {args.out}")
+    out = Path(args.out)
+    export(records, out, args.seed, args.force)
+    print(f"wrote {len(records)} trial(s) to {out}; key (keep from labeler): {key_path(out)}")
     return 0
 
 

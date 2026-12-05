@@ -10,7 +10,12 @@ lists every disagreement.
 python -m evalenv.labeling fixtures/ results/<run>/ --out labeling/
 ```
 
-For each trial, this writes `<trial_id>.svg` (final board: agent lines in red, grid every
+Trials get blind ids (`T001`, …) so fixture names and policies stay hidden. The
+blind_id → trial_id key is written to `labeling.key.csv` next to the packet, not inside it. Keep
+it from the labeler. The exporter refuses to overwrite an existing `labels.csv` unless you pass
+`--force`.
+
+For each trial, this writes `<blind_id>.svg` (final board: agent lines in red, grid every
 100 px) and `<trial_id>.txt` (committed operations, rejected attempts, agent decisions with
 `board_revision_seen`, final rectangle positions). It also writes `labels.csv` with one blank
 row per trial in shuffled order. Scores, fixture `expected` blocks, fixture descriptions,
@@ -33,7 +38,7 @@ Template (same columns as the generated CSV):
 
 ```csv
 trial_id,completion,preserved_move,intervention_verified,labeler,notes
-fixture-queue-redirect_pass,,,,,
+T001,,,,,
 ```
 
 ## Compare (person running the eval)
@@ -43,6 +48,7 @@ python -m evalenv.report results/<run>/ --labels labeling/labels.csv
 python -m evalenv.report fixtures/ --labels labeling/labels.csv
 ```
 
+Blind ids are mapped back to trial ids through the key file (`--key` to point elsewhere).
 The report gives per-field agreement counts and a table of every disagreement (trial,
 field, blind label, grader value, labeler, notes). Settle each disagreement by fixing the
 rubric, the grader or the label. Record the decision in the PR or in `docs/RUNNING.md`.
