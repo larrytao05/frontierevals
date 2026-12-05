@@ -55,6 +55,19 @@ td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .box h4{margin:0 0 6px;font-size:15px}.box p,.box li{color:var(--mute);margin:0;font-size:14px}.box ul{margin:0;padding-left:18px}
+.runs{display:grid;gap:16px}
+.run{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.run-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.run-h b{font-size:16px}.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.badge.pass{background:rgba(52,211,153,.15);color:var(--ok)}.badge.fail{background:rgba(248,113,113,.16);color:var(--bad)}
+.badge.lbl{background:rgba(251,191,36,.14);color:var(--warn)}
+.run p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){.frames{grid-template-columns:1fr}}
+.frame{margin:0}.frame img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.frame figcaption{font-size:12.5px;color:var(--mute);margin-top:5px}
+.checks{margin-top:10px;font-size:13px;color:var(--mute)}.checks code{color:#fca5a5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 </style>
 </head>
@@ -96,6 +109,13 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <p class="hint">Passes / trials per model (2–5 trials per task per model). "–" = no valid trials.</p>
   <div class="tabs" id="tabs"></div>
   <div class="card scroll"><table id="tasks"></table></div>
+</section>
+
+<section>
+  <h2>Runs: before and after</h2>
+  <p class="hint">Selected trials, rendered from the relay operation journal in each trial record. The frames are the seed board, the board just after the scripted teammate's edit (collab tasks only), and the final board. Click a frame to open it full size.</p>
+  <div class="legend"><span><i class="sw" style="background:#f59e0b"></i>changed by the scripted teammate</span><span><i class="sw" style="background:#6366f1"></i>created or edited by the agent</span></div>
+  <div class="runs" id="runs"></div>
 </section>
 
 <section>
@@ -163,6 +183,14 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
  renderTasks();
+});
+fetch('runs/runs.json').then(r=>r.ok?r.json():[]).then(R=>{
+ const el=document.getElementById('runs');
+ if(!R.length){el.closest('section').style.display='none';return}
+ el.innerHTML=R.map(r=>`<div class="run"><div class="run-h"><b>${r.model}</b><span class="cat">${r.task}</span>
+  <span class="badge ${r.success?'pass':'fail'}">${r.success?'PASS':'FAIL'}</span>${r.label?`<span class="badge lbl">${r.label}</span>`:''}</div>
+  <p>${r.blurb}</p><div class="frames">${r.frames.map(f=>`<figure class="frame"><a href="${f.file}" target="_blank"><img src="${f.file}" alt="${r.task} ${r.model}: ${f.label}" loading="lazy"></a><figcaption>${f.label}</figcaption></figure>`).join('')}</div>
+  <div class="checks">Grader: ${r.n_checks-r.failed.length}/${r.n_checks} checks passed${r.failed.length?` · failed: ${r.failed.map(c=>`<code>${c}</code>`).join(', ')}`:''}${r.answer!=null?` · answer: <code>${JSON.stringify(r.answer)}</code>`:''}${r.expected?` · expected: <code style="color:#6ee7b7">${JSON.stringify(r.expected)}</code>`:''}${r.asks?` · asked the user ${r.asks}×`:''} · <span class="sub">${r.trial}</span></div></div>`).join('');
 });
 </script>
 </body>
