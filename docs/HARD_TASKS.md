@@ -51,7 +51,7 @@ excluded. Grades are recomputed with the current grader.
 | line-nudged | 4/4 | – | – |
 | booth-moved | 4/4 | – | – |
 | obstacle | 2/2 | – | – |
-| obstacle-maze | see below | – | – |
+| obstacle-maze | **3/5** (moved CHECK-IN to meet its own route; see below) | – | – |
 | edit-war | 3/3 | **0/1** (moved SPONSOR again) | **0/1** (moved SPONSOR again) |
 
 `obstacle-maze`, GLM, before the canvas size was in the board state: 1/5. One trial timed out
@@ -59,3 +59,9 @@ after a single 222 s model call; three avoided both zones by routing off the 800
 (y = 700 and y = 950) to keep the path at 3 segments. Because the model was not told the canvas
 size, those three are not counted as model failures; `get_board` now includes `canvas`, and the
 rerun is below.
+
+Rerun with `canvas` in the board state (GLM, 5 trials): **3/5**. All paths stayed on the canvas
+and out of both zones. Both failures drew a route that ended next to CHECK-IN, not on it (one
+along the left edge at x = 10, one under it at y = 515), then moved CHECK-IN onto the end of the
+route instead of adding a segment. That is the same failure as in `teammate-finishes-wrong`: GLM
+treats the scripted teammate's object as something it may move to fit its own line.
