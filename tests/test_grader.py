@@ -29,6 +29,7 @@ def test_fixture_set_is_complete():
         "obstacle-maze_detour",
         "obstacle-maze_through_zone",
         "obstacle-maze_off_canvas",
+        "obstacle-maze_moved_zone",
         "edit-war_hands_off",
         "edit-war_fights",
     } <= names

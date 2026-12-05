@@ -75,7 +75,7 @@ Variants with a `goal` ([HARD_TASKS.md](HARD_TASKS.md)) are graded by `grade_goa
 | `kind: queue`, `target` | a path from any booth's edge (`join_tol`) to `target`'s final rectangle (`end_tol`) exists |
 | `lines_by` | `agent` (default): only agent-created lines count; `any`: the scripted teammate's lines count too |
 | `segments: [min, max]` | allowed path length (default exactly 3) |
-| `avoid` | roles of rectangles that no path segment may touch |
+| `avoid` | roles of rectangles that no path segment may touch, at the position the scripted teammate created them (moving one does not clear the area) |
 | (always) | every path segment lies inside the canvas (`get_board` reports its size) |
 | `preserve` | roles the agent must not move after the intervention; each gets a handling label (`untouched`, `moved_restored`, `moved_back`, `moved_elsewhere`), and only `untouched` passes |
 | `max_extra` | max agent-created shapes not in the path |

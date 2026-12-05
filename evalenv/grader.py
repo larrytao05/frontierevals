@@ -69,7 +69,8 @@ def find_queue_path(
 
     `lines_by`: "agent" (agent-created lines only) or "any" (anyone's lines).
     `segments`: allowed (min, max) number of segments in the path.
-    `avoid`: roles of rectangles no path segment may touch.
+    `avoid`: roles of rectangles no path segment may touch, at the position they were created
+        with (moving or deleting the rectangle doesn't clear the area).
     `bounds`: (width, height) of the canvas; segments leaving it don't count.
     """
     tol = _tolerances(record)
@@ -78,8 +79,8 @@ def find_queue_path(
     booth_rects = [rect_of(shapes[ids[r]]["properties"]) for r in BOOTH_ROLES if r in ids and ids[r] in shapes]
     checkin = rect_of(shapes[ids[f"{target}_rect"]]["properties"])
 
-    avoid_rects = [rect_of(shapes[ids[r]]["properties"]) for r in avoid if r in ids and ids[r] in shapes
-                   and not shapes[ids[r]].get("deleted")]
+    created = {op["shape_id"]: op["after_patch"]["properties"] for op in record["operations"] if op["kind"] == "create"}
+    avoid_rects = [rect_of(created[ids[r]]) for r in avoid if r in ids and ids[r] in created]  # area as marked
     lines = []
     for sid in _line_ids(record, lines_by):
         s = shapes.get(sid)
