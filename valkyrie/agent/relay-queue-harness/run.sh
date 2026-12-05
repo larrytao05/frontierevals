@@ -15,7 +15,8 @@ fi
 if [ -n "${EVAL_BASE_URL:-}" ]; then
   [ "$EVAL_BASE_URL" = "$BASE_URL" ] && same=yes || same=no
   BASE_URL="$EVAL_BASE_URL"; export EVAL_REDACT_BASE_URL=1
-  echo "base_url: from EVAL_BASE_URL secret (equals kwarg default: $same)" | tee "$OUT/run.log"
+  host="${BASE_URL#*://}"; host="${host%%/*}"
+  echo "base_url: from EVAL_BASE_URL secret (equals kwarg default: $same; host: $host)" | tee "$OUT/run.log"
 fi
 echo "task=$TASK_ID variant=$VARIANT policy=$POLICY model=$MODEL " | tee -a "$OUT/run.log"
 bash /opt/eval/valkyrie/entrypoint.sh "$VARIANT" "$POLICY" "$MODEL" "$BASE_URL" "$OUT" 2>&1 | tee -a "$OUT/run.log"

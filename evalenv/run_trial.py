@@ -15,6 +15,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Any
 
 from evalenv.trace import write_trace
@@ -128,6 +129,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         "model": args.model if args.policy != "blind" else None,
         "base_url": (("redacted" if os.environ.get("EVAL_REDACT_BASE_URL") else args.base_url)
                      if args.policy != "blind" else None),
+        "base_url_host": urlparse(args.base_url).hostname if args.policy != "blind" else None,
         "model_auth": model_auth,
         "canvas_id": canvas_id,
         "scenario": {"name": scenario.name, "prompt": scenario.prompt, "tolerances": scenario.tolerances(),
