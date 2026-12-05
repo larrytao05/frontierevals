@@ -37,7 +37,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)
 tr:last-child td{border-bottom:0}tbody tr:hover{background:rgba(129,140,248,.06)}
 td.desc{white-space:normal;color:var(--mute);font-size:13.5px;min-width:260px}
 #tasks{min-width:0}#tasks th,#tasks td{padding:9px 10px}#tasks th{white-space:normal;vertical-align:bottom}#tasks td.desc{min-width:180px}
-#tasks td.tk{white-space:normal;min-width:150px}#tasks .tid{font-size:12px;color:var(--mute);margin-top:3px}@media(max-width:900px){#tasks th,#tasks td{padding:8px 6px}#tasks td.desc{min-width:120px}#tasks td.tk{min-width:110px}}#tasks td.tk .runbtn{display:block;margin:5px 0 0}
+#tasks td.tk{white-space:normal;min-width:150px}#tasks .tid{font-size:12px;color:var(--mute);margin-top:3px}#tasks .orig{font-size:11px;opacity:.75;white-space:nowrap}@media(max-width:900px){#tasks th,#tasks td{padding:8px 6px}#tasks td.desc{min-width:120px}#tasks td.tk{min-width:110px}}#tasks td.tk .runbtn{display:block;margin:5px 0 0}
 .num{font-variant-numeric:tabular-nums}
 .rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px}
 .model{font-weight:650}.sub{color:var(--mute);font-size:12.5px;font-weight:400}
@@ -154,14 +154,16 @@ const DESC={
  "nuance-07":"Resize only the top row of boxes, because the scripted teammate says it is restyling the bottom row itself."
 };
 const TITLE={ "read-04": "Spot crossing lines", "read-05": "Spot labels that don't fit", "repair-03": "Fix a messy diagram", "layout-03": "Lay out a 14-box pipeline", "collab-02": "Finish a teammate's half-done route", "collab-03": "Tidy a row, but leave the teammate's box", "collab-04": "Resize a box the teammate is also resizing", "collab-05": "Ask which \"SERVER\" is meant", "nuance-02": "Follow the latest, most specific instruction", "nuance-03": "Leave the box the teammate set aside", "nuance-04": "Notice the teammate parked a box", "nuance-07": "Do only your half" };
+const NEWID={"read-04": "read-01", "read-05": "read-02", "repair-03": "repair-01", "layout-03": "layout-01", "collab-02": "collab-01", "collab-03": "collab-02", "collab-04": "collab-03", "collab-05": "collab-04", "nuance-02": "nuance-01", "nuance-03": "nuance-02", "nuance-04": "nuance-03", "nuance-07": "nuance-04"};
+const did=id=>NEWID[id]||id;
 const CATS=['read','repair','layout','collab','nuance'];
 const pct=(k,n)=>n?Math.round(100*k/n)+'%':'–';
 const pill=(c)=>{if(!c||!c[1])return '<span class="pill pna">–</span>';const[k,n]=c;const cls=k===n?'p100':k===0?'p0':'pmid';return `<span class="pill ${cls}">${k}/${n}</span>`};
 let LO=0;const pos=v=>Math.max(0,Math.min(100,(v-LO)/(1-LO)*100));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const runCard=r=>`<div class="run"><div class="run-h"><b>${esc(r.model)}</b><span class="cat">${esc(r.task)}</span>
+const runCard=r=>`<div class="run"><div class="run-h"><b>${esc(r.model)}</b><span class="cat">${esc(did(r.task))}</span>
   <span class="badge ${r.success?'pass':'fail'}">${r.success?'PASS':'FAIL'}</span>${r.label?`<span class="badge lbl">${esc(r.label)}</span>`:''}</div>
-  <p>${esc(r.blurb)}</p><div class="frames">${r.frames.map(f=>`<figure class="frame"><a href="${esc(f.file)}" target="_blank" rel="noopener"><img src="${esc(f.file)}" alt="${esc(r.task+' '+r.model+': '+f.label)}" loading="lazy"></a><figcaption>${esc(f.label)}</figcaption></figure>`).join('')}</div>
+  <p>${esc(r.blurb)}</p><div class="frames">${r.frames.map(f=>`<figure class="frame"><a href="${esc(f.file)}" target="_blank" rel="noopener"><img src="${esc(f.file)}" alt="${esc(did(r.task)+' '+r.model+': '+f.label)}" loading="lazy"></a><figcaption>${esc(f.label)}</figcaption></figure>`).join('')}</div>
   <div class="checks">Grader: ${r.n_checks-r.failed.length}/${r.n_checks} checks passed${r.failed.length?` · failed: ${r.failed.map(c=>`<code>${esc(c)}</code>`).join(', ')}`:''}${r.answer!=null?` · answer: <code>${esc(JSON.stringify(r.answer))}</code>`:''}${r.expected?` · expected: <code style="color:#6ee7b7">${esc(JSON.stringify(r.expected))}</code>`:''}${r.asks?` · asked the user ${r.asks}×`:''} · <span class="sub">${esc(r.trial)}</span></div></div>`;
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,R])=>{
  const RUNS={};R.forEach(r=>(RUNS[r.task]=RUNS[r.task]||[]).push(r));const open=new Set(['collab-03']);
@@ -169,7 +171,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  const total=M.reduce((s,m)=>s+m.n,0);
  const ct=(t,f)=>M.reduce((x,m)=>x+f(m,t),0);const cn=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.tasks[t]?.[1]||0),0);const cc=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.labels?.[t]?.counteract||0),0);
  document.getElementById('stats').innerHTML=[
-  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[cc+'/'+cn,'collab-03/04 trials labelled counteract']
+  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[cc+'/'+cn,'collab-02/03 trials labelled counteract']
  ].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
  document.getElementById('overall').innerHTML='<thead><tr><th>#</th><th>Model</th><th>Successes / trials</th><th>Success rate</th><th>Wilson 95% CI</th><th>Collab successes / trials</th></tr></thead><tbody>'+
   M.map((m,i)=>{const r=m.pass/m.n;return `<tr><td><span class="rank">${i+1}</span></td><td class="model">${m.name}</td><td class="num"><b>${m.pass} / ${m.n}</b></td><td class="num">${pct(m.pass,m.n)}</td>
@@ -182,7 +184,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  const renderTasks=()=>{
   const T=d.tasks.filter(t=>cur==='all'||t.id.startsWith(cur+'-'));
   document.getElementById('tasks').innerHTML='<thead><tr><th>Task</th><th>Difficulty</th><th>What it tests</th>'+M.map(m=>`<th>${m.name.replace(/-/g,'-<wbr>')}</th>`).join('')+'</tr></thead><tbody>'+
-   T.map(t=>`<tr><td class="tk">${TITLE[t.id]?`<b>${esc(TITLE[t.id])}</b><div class="tid"><span class="cat">${t.id.split('-')[0]}</span> ${t.id}</div>`:`<span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>`}${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${esc(DESC[t.id]||'')}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
+   T.map(t=>`<tr><td class="tk">${TITLE[t.id]?`<b>${esc(TITLE[t.id])}</b><div class="tid"><span class="cat">${t.id.split('-')[0]}</span> ${did(t.id)}${NEWID[t.id]?` <span class="orig">(repo: ${t.id})</span>`:''}</div>`:`<span class="cat">${t.id.split('-')[0]}</span> <b>${t.id}</b>`}${RUNS[t.id]?`<button class="runbtn" data-t="${t.id}">${open.has(t.id)?'▾':'▸'} ${RUNS[t.id].length} run${RUNS[t.id].length>1?'s':''}</button>`:''}</td><td><span class="diff ${t.difficulty}">${t.difficulty}</span></td><td class="desc">${esc(DESC[t.id]||'')}</td>`+M.map(m=>`<td>${pill(m.tasks[t.id])}</td>`).join('')+'</tr>'+(RUNS[t.id]&&open.has(t.id)?`<tr class="runrow"><td colspan="${3+M.length}"><div class="runs">${RUNS[t.id].map(runCard).join('')}</div></td></tr>`:'')).join('')+'</tbody>';
   tabs.innerHTML=['all',...CATS].map(c=>`<button class="tab ${c===cur?'on':''}" data-c="${c}">${c}</button>`).join('');
  };
  tabs.addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cur=c;renderTasks()}});
