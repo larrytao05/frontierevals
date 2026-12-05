@@ -364,7 +364,7 @@ async def run_llm(
             events = tools.get_events(last_context_rev)["events"]
             parts += [f"Changes since the previous model call (revision {last_context_rev}):", json.dumps(events)]
         last_context_rev = board["canvas_revision"]
-        tools.log("context", {}, {"canvas_revision": board["canvas_revision"], "n_shapes": len(board["shapes"])}, injected=True)
+        tools.log("get_board", {}, {"canvas_revision": board["canvas_revision"], "n_shapes": len(board["shapes"])}, injected=True)
         content = "\n".join(parts)
         tools.transcript.setdefault("contexts", []).append(
             {"model_call": tools.model_call + 1, "canvas_revision": board["canvas_revision"], "content": content})
