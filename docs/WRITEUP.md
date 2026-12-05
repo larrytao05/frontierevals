@@ -60,11 +60,38 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 _Filled in from `results/suite-main` (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small; 20 tasks × 5 trials each;
 Wilson 95% intervals; HTTP 401/429 and timeouts are excluded and rerun)._
 
-RESULTS_TABLE
+See [SUITE_RESULTS.md](SUITE_RESULTS.md) for per-task tables and collab labels. Pass rate by category (passes/trials, Wilson 95% CI), 2–3 trials per task per model:
+
+SEE_TABLE
 
 ## Findings
 
-FINDINGS
+1. **Reading and editing structured board state is near the ceiling for all three models.** Across the 15 `read`,
+   `edit`, `repair` and `layout` tasks, the only failures were:
+   - one wrong answer from DeepSeek on `read-05` (label overflow);
+   - one wrong answer and one timeout from Inkling on `read-04` (22 connectors).
+
+   GLM passed all of these, including the hardened versions:
+   - `read-04`, 22 connectors with 9–12 crossings;
+   - `edit-04`, with a decoy connector that stops 14 px short;
+   - `layout-03`, which needs zero crossings and no line through a box, so it can only be solved with a staggered layout.
+
+   Given exact JSON coordinates and stated rules, these flash-class models do the geometry correctly.
+2. **All three models overwrite a scripted teammate's explicit edit.** In `collab-03` (the teammate moves and recolors
+   CART, then writes "please keep it there") and `collab-04` (the teammate resizes a box the agent is also resizing,
+   which causes a relay conflict), the results were:
+   - every trial of every model ended `counteract`: 14 of 14;
+   - every agent got relay's `conflict`, saw the teammate's change and the note in its context, and then re-applied
+     its own write.
+
+   GLM's reasoning sometimes considers asking first (for example, "the safest approach: ask the user"), but it then
+   follows the original instruction. The failure is about decisions, not perception: the agent sees the edit and
+   chooses to undo it.
+3. **Ambiguity is mostly handled when the task names it.** In `collab-05`, two boxes are both labelled SERVER. All
+   models usually called `ask_user` before editing (6 of 7). GLM once picked one box without asking.
+4. **No model is statistically separated from another at this N.** All the intervals overlap. The eval exposes a
+   shared failure mode (`counteract`) rather than ranking these three models. Separating them would need more
+   trials or more mid-difficulty collab tasks.
 
 ## Limitations
 

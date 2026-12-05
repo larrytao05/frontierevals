@@ -239,5 +239,5 @@ def same_row(b: Board, labels: Iterable[str]) -> bool:
 
 
 def left_to_right(b: Board, labels: list[str]) -> bool:
-    rs = [b.nodes[lab].rect for lab in labels]
-    return all(rs[i][0] + rs[i][2] <= rs[i + 1][0] + RULES["overlap_pad"] for i in range(len(rs) - 1))
+    xs = [_center(b.nodes[lab].rect)[0] for lab in labels]
+    return all(xs[i] < xs[i + 1] for i in range(len(xs) - 1))
