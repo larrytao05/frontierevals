@@ -5,7 +5,7 @@ set -uo pipefail
 VARIANT="$1"; POLICY="$2"; MODEL="$3"; BASE_URL="$4"; OUT="$5"
 mkdir -p "$OUT"
 export LOG_DIR="$OUT/services"
-bash /opt/eval/valkyrie/start_services.sh
+bash /opt/eval/valkyrie/start_services.sh || { echo "service startup failed" >&2; exit 1; }
 cd /opt/eval
 /opt/eval/.venv/bin/python -m evalenv.run_trial \
   --variant "$VARIANT" --policy "$POLICY" --model "$MODEL" --base-url "$BASE_URL" \

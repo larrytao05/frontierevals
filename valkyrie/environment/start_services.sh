@@ -7,11 +7,15 @@ mkdir -p "$LOG_DIR" && chmod 777 "$LOG_DIR"
 export WEBSOCKET_ALLOWED_ORIGINS="${WEBSOCKET_ALLOWED_ORIGINS:-http://localhost:5173}"
 export DATABASE_URL="${DATABASE_URL:-postgresql://whiteboard:whiteboard@127.0.0.1:5432/whiteboard}"
 
+# Sandboxes may mount a fresh /var/run, so keep the socket in /tmp and talk TCP.
+mkdir -p /opt/pgdata && chown -R postgres:postgres /opt/pgdata
 if ! su postgres -c "$PGBIN/pg_ctl -D /opt/pgdata status" >/dev/null 2>&1; then
-  su postgres -c "$PGBIN/pg_ctl -D /opt/pgdata -l $LOG_DIR/postgres.log -o '-c listen_addresses=127.0.0.1' -w start"
+  su postgres -c "$PGBIN/pg_ctl -D /opt/pgdata -l $LOG_DIR/postgres.log -o '-c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -w start" \
+    || { tail -20 "$LOG_DIR/postgres.log" >&2; exit 1; }
 fi
-su postgres -c "psql -v ON_ERROR_STOP=1 -tc \"SELECT 1 FROM pg_roles WHERE rolname='whiteboard'\"" | grep -q 1 \
-  || su postgres -c "psql -v ON_ERROR_STOP=1 -c \"CREATE ROLE whiteboard LOGIN PASSWORD 'whiteboard'\" -c \"CREATE DATABASE whiteboard OWNER whiteboard\""
+ADMIN="psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1"
+$ADMIN -tc "SELECT 1 FROM pg_roles WHERE rolname='whiteboard'" | grep -q 1 \
+  || $ADMIN -c "CREATE ROLE whiteboard LOGIN PASSWORD 'whiteboard'" -c "CREATE DATABASE whiteboard OWNER whiteboard"
 psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f /opt/relay/server/schema.sql
 for migration in /opt/relay/server/migrations/*.sql; do
   psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f "$migration"
