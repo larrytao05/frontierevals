@@ -96,5 +96,6 @@ OPENAI_API_KEY=... .venv/bin/python -m evalenv.run_suite --models glm deepseek k
 .venv/bin/python -m evalenv.suite_report results/nuance --md results/nuance/REPORT.md
 ```
 
-Per-trial JSON records (prompt, transcript, every write, scripted-teammate actions, final board,
-scores) are in `results/nuance/<model>/<task>/`.
+The run writes per-trial JSON records (prompt, transcript, every write, scripted-teammate actions,
+final board, scores) to `results/nuance/<model>/<task>/`. They are not committed; only the summary
+report `results/nuance/REPORT.md` is.
