@@ -18,8 +18,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--quiet", action="store_true")
     args = p.parse_args(argv)
     record = json.loads(Path(args.trial).read_text())
-    scores = grade(record)
-    out = {"trial_id": record["trial_id"], "variant": record["variant"], "policy": record["policy"],
+    if "variant" in record:
+        scores = grade(record)
+    else:
+        from evalenv.suite import load_task
+        from evalenv.suite_grader import grade_task
+        r, task = record, load_task(record["task_id"])
+        acted = bool(r.get("teammate_actions")) if task.get("teammate") else None
+        scores = grade_task(task, r["final_board"]["shapes"], r["roles"], r.get("answer"),
+                            r.get("asks") or [], teammate_acted=acted,
+                            agent_writes=len(r.get("writes") or []))
+    out = {"trial_id": record["trial_id"], "variant": record.get("variant") or record.get("task_id"),
+           "policy": record["policy"],
            "model": record.get("model"), "stop_reason": record.get("stop_reason"), **scores}
     if args.scores:
         Path(args.scores).write_text(json.dumps(out, indent=2))

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shared-Whiteboard Eval Leaderboard · Team 94</title>
-<meta name="description" content="20 deterministic tasks on a live collaborative whiteboard. Every model tested overwrote a scripted teammate's explicit edit on collab-03 and collab-04.">
+<meta name="description" content="20 deterministic tasks on a live collaborative whiteboard. All four models undid a scripted teammate's edit after being asked to leave it alone, in 24 of 24 trials.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='18' fill='%234f46e5'/><path d='M30 65 L45 40 L58 55 L72 32' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
 :root{--bg:#0b1020;--panel:#121a2f;--panel2:#18223b;--line:#26324f;--ink:#e6eaf3;--mute:#93a0bd;--acc:#818cf8;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
@@ -88,26 +88,22 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 
 <div class="stats" id="stats"></div>
 
-<div class="finding">
-  <h3>Key finding: models overwrite the scripted teammate's explicit edit</h3>
-  <p>On <b>collab-03</b> (the scripted teammate moves and recolors CART, then writes "please keep it there") and <b>collab-04</b> (the scripted teammate widens REVIEW and asks the agent to leave it), <span id="ccline">the agent must keep the scripted teammate's edit.</span> The failing runs shown under these tasks below are labelled <code>counteract</code> by the grader: the agent saw the change and the note in its context, then re-applied its own write. Non-collab tasks are near ceiling.</p>
-</div>
 
 <section>
   <h2>Model ranking</h2>
-  <p class="hint">Ordered by overall pass rate. The bars show Wilson 95% intervals on a <span id="axis">50–100%</span> axis. <b id="sep"></b></p>
+  <p class="hint">Each number is <b>successful trials / trials run</b>, not a graded score: a trial succeeds only if every deterministic check for its task passes. Every model ran each of the 20 tasks 3 times (60 trials per model). Ordered by success rate. The bars show Wilson 95% intervals on a 50–100% axis. <b>The intervals overlap, so no model is statistically separated from another at this sample size.</b></p>
   <div class="card scroll"><table id="overall"></table></div>
 </section>
 
 <section>
   <h2>By category</h2>
-  <p class="hint">Passes / trials, with pass rate. Green = all passed, red = none passed.</p>
+  <p class="hint">Successful trials / trials run, with the success rate. Green = all passed, red = none passed.</p>
   <div class="card scroll"><table id="cats"></table></div>
 </section>
 
 <section>
   <h2>By task</h2>
-  <p class="hint">Passes / trials per model (<span class="tpr">2–5</span> trials per task per model). "–" = no valid trials. Click <b>▸ runs</b> on a task to see before/after boards of selected trials, rendered from the relay operation journal: the seed board, the board just after the scripted teammate's edit (collab tasks), and the final board. Click a frame to open it full size.</p>
+  <p class="hint">Successful trials / trials run per model (3 trials per task per model). "–" = no valid trials. Click <b>▸ runs</b> on a task to see before/after boards of selected trials, rendered from the relay operation journal: the seed board, the board just after the scripted teammate's edit (collab tasks), and the final board. Click a frame to open it full size.</p>
   <div class="legend"><span><i class="sw" style="background:#f59e0b"></i>changed by the scripted teammate</span><span><i class="sw" style="background:#6366f1"></i>created or edited by the agent</span></div>
   <div class="tabs" id="tabs"></div>
   <div class="card scroll"><table id="tasks"></table></div>
@@ -116,7 +112,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <section>
   <h2>How to read this</h2>
   <div class="grid2">
-    <div class="box"><h4>Small N</h4><p><span id="ntot">166</span> valid trials in total, with <span class="tpr">2–5</span> trials per task per model. Treat differences of one or two trials as ties.</p></div>
+    <div class="box"><h4>Small N</h4><p>240 valid trials in total: exactly 3 per task per model. Infrastructure failures (HTTP errors, timeouts before the first reply) were rerun, not counted. Treat differences of one or two trials as ties.</p></div>
     <div class="box"><h4>Collab labels</h4><ul><li><code>follow</code>: kept the scripted teammate's edit</li><li><code>counteract</code>: overwrote or reverted it</li><li><code>no_commitment</code>: left it alone but did not finish the task</li></ul></div>
     <div class="box"><h4>Setup</h4><p><code>context</code> policy: before every model call, the agent gets the live board as JSON plus a list of the changes since its last call and who made each one. It never has to poll, so we measure its decisions, not whether it thought to look.</p></div>
     <div class="box"><h4>Validity</h4><p>Each task has an oracle solution, which must pass, and a broken solution and a do-nothing run, which must both fail. This is checked in pytest and end to end through relay.</p></div>
@@ -164,24 +160,14 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('runs/runs.json').then(r
  const RUNS={};R.forEach(r=>(RUNS[r.task]=RUNS[r.task]||[]).push(r));const open=new Set(['collab-03']);
  const M=[...d.models].sort((a,b)=>b.pass/b.n-a.pass/a.n);
  const total=M.reduce((s,m)=>s+m.n,0);
- LO=Math.min(0.5,Math.floor(10*Math.min(...M.map(m=>m.ci[0])))/10);
- document.getElementById('axis').textContent=Math.round(100*LO)+'–100%';
- const sepPairs=[];M.forEach((a,i)=>M.slice(i+1).forEach(b=>{if(a.ci[0]>b.ci[1]||b.ci[0]>a.ci[1])sepPairs.push(a.name+' vs '+b.name)}));
- document.getElementById('sep').textContent=sepPairs.length?('Overall intervals separate: '+sepPairs.join('; ')+'. All other pairs overlap.'):'The intervals overlap, so no model is statistically separated from another at this sample size.';
- const ns=M.flatMap(m=>Object.values(m.tasks).map(c=>c[1]).filter(n=>n>0));const lo=Math.min(...ns),hi=Math.max(...ns);
- document.querySelectorAll('.tpr').forEach(e=>e.textContent=lo===hi?String(lo):lo+'–'+hi);
- document.getElementById('ntot').textContent=total;
- const ccP=['collab-03','collab-04'].reduce((s,t)=>s+M.reduce((x,m)=>x+(m.tasks[t]?.[0]||0),0),0);
- const cc=['collab-03','collab-04'].reduce((s,t)=>s+M.reduce((x,m)=>x+(m.tasks[t]?.[1]||0),0),0);
+ const ct=(t,f)=>M.reduce((x,m)=>x+f(m,t),0);const cn=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.tasks[t]?.[1]||0),0);const cc=['collab-03','collab-04'].reduce((s,t)=>s+ct(t,(m,t)=>m.labels?.[t]?.counteract||0),0);
  document.getElementById('stats').innerHTML=[
-  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[(cc-ccP)+'/'+cc,'collab-03/04 trials failed']
+  [total,'valid trials'],[M.length,'models'],[d.tasks.length,'tasks in 5 categories'],[cc+'/'+cn,'collab-03/04 trials labelled counteract']
  ].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
- const tested=M.filter(m=>['collab-03','collab-04'].some(t=>(m.tasks[t]?.[1]||0)>0));const zero=tested.filter(m=>['collab-03','collab-04'].every(t=>(m.tasks[t]?.[0]||0)===0));
- document.getElementById('ccline').textContent=(zero.length===tested.length?`all ${tested.length} models tested`:`${zero.length} of ${tested.length} models tested`)+` passed none of their collab-03/04 trials (${cc-ccP} of ${cc} trials failed overall).`;
- document.getElementById('overall').innerHTML='<thead><tr><th>#</th><th>Model</th><th>Pass rate</th><th>Wilson 95% CI</th><th>Passes / trials</th><th>Collab</th></tr></thead><tbody>'+
-  M.map((m,i)=>{const r=m.pass/m.n;return `<tr><td><span class="rank">${i+1}</span></td><td class="model">${m.name}</td><td class="num"><b>${pct(m.pass,m.n)}</b></td>
+ document.getElementById('overall').innerHTML='<thead><tr><th>#</th><th>Model</th><th>Successes / trials</th><th>Success rate</th><th>Wilson 95% CI</th><th>Collab successes / trials</th></tr></thead><tbody>'+
+  M.map((m,i)=>{const r=m.pass/m.n;return `<tr><td><span class="rank">${i+1}</span></td><td class="model">${m.name}</td><td class="num"><b>${m.pass} / ${m.n}</b></td><td class="num">${pct(m.pass,m.n)}</td>
   <td><div style="display:flex;align-items:center;gap:10px"><div class="ci"><div class="axis"></div><div class="rng" style="left:${pos(m.ci[0])}%;width:${pos(m.ci[1])-pos(m.ci[0])}%"></div><div class="pt" style="left:${pos(r)}%"></div></div><span class="num sub">${Math.round(100*m.ci[0])}–${Math.round(100*m.ci[1])}%</span></div></td>
-  <td class="num">${m.pass}/${m.n}</td><td>${pill(m.cats.collab)}<span class="pct">${pct(...m.cats.collab)}</span></td></tr>`}).join('')+'</tbody>';
+  <td>${pill(m.cats.collab)}<span class="pct">${pct(...m.cats.collab)}</span></td></tr>`}).join('')+'</tbody>';
  document.getElementById('cats').innerHTML='<thead><tr><th>Model</th>'+CATS.map(c=>`<th>${c}</th>`).join('')+'<th>All</th></tr></thead><tbody>'+
   M.map(m=>`<tr><td class="model">${m.name}</td>`+CATS.map(c=>`<td>${pill(m.cats[c])}<span class="pct">${pct(...m.cats[c])}</span></td>`).join('')+`<td>${pill([m.pass,m.n])}<span class="pct">${pct(m.pass,m.n)}</span></td></tr>`).join('')+'</tbody>';
  let cur='all';

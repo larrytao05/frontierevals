@@ -22,6 +22,7 @@ MODELS = {
     "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017",
                  "https://team-94--ep-deepseek-v4-1-flash-1017-server.us-west.modal.direct/v1"),
     "inkling": ("thinkingmachines/inkling-2-small", "https://team-94--ep-inkling-2-small-server.us-west.modal.direct/v1"),
+    "kimi": ("moonshotai/Kimi-K3.1-Pro", "https://team-94--ep-kimi-k3-1-pro-server.us-west.modal.direct/v1"),
 }
 
 

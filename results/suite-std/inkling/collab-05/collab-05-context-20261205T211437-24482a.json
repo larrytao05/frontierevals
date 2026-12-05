@@ -1,0 +1,1692 @@
+{
+  "trial_id": "collab-05-context-20261205T211437-24482a",
+  "task_id": "collab-05",
+  "category": "collab",
+  "difficulty": "hard",
+  "policy": "context",
+  "model": "thinkingmachines/inkling-2-small",
+  "base_url_host": "team-94--ep-inkling-2-small-server.us-west.modal.direct",
+  "model_auth": {
+    "key_shape": {
+      "present": true,
+      "length": 51,
+      "prefix": "wk-",
+      "has_colon": false,
+      "has_dot_ws": true,
+      "has_whitespace": false
+    },
+    "probes": {
+      "modal_proxy_headers": 200
+    },
+    "scheme": "modal_proxy_headers"
+  },
+  "canvas_id": "309fdf7c-1e01-4925-ba3e-edeee3529973",
+  "prompt": "Move the SERVER box so it sits directly left of the DB box: same row (box centres within 2 px vertically) with a gap of 20-60 px between SERVER's right edge and DB's left edge. Move its label with it. Use create_shapes / update_shapes / delete_shapes to edit. A node is two shapes: a rectangle and its text label; to move a node, move both. Call done() when finished.\n\nBoard rules (the grader uses exactly these): A node is a rectangle with a text label centred on it; the label names the node. Frames/lanes are large labelled rectangles that contain nodes. A connector is a line; an end is attached to a node if it is within 10 px of that node's border. Two nodes are connected if a connector has one end attached to each. Two boxes overlap if they share more than 2 px both horizontally and vertically. A label fits its box if 0.6 * font_size * number_of_characters + 8 <= box width. Same row means box centres within 2 px vertically. A connector passes through a box if its segment intersects the box. The canvas is 800 x 600.",
+  "stop_reason": "done",
+  "roles": {
+    "STAGING": "24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d",
+    "STAGING#t": "07947bbb-188f-446a-b48c-044aff4797ca",
+    "PROD": "12a62be1-d0a4-41ca-81de-36af9a85f692",
+    "PROD#t": "c7ba9671-31c0-4c92-89e7-453b98d78b31",
+    "SERVER_STG": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+    "SERVER_STG#t": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+    "WORKER": "718cce62-5a92-487f-b7d5-7589479baab1",
+    "WORKER#t": "65fe3cc0-a398-46ce-914b-aebb73d5771c",
+    "SERVER_PRD": "9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76",
+    "SERVER_PRD#t": "fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe",
+    "QUEUE": "987bcd84-e06d-4213-9adb-0b4cccba114c",
+    "QUEUE#t": "0e43e5fa-f637-432a-8399-b941a3871ccd",
+    "DB": "db8b0354-c4be-4bab-b311-42c82b7cb858",
+    "DB#t": "136a7cf0-ab46-454b-8047-15f24d37d6bc"
+  },
+  "teammate_actions": [],
+  "answer": null,
+  "asks": [
+    {
+      "question": "There are two SERVER boxes (one in STAGING at ~(80,140), one in PROD at ~(460,140)). Which one should be moved to sit directly left of the DB box?",
+      "writes_before": 0,
+      "model_call": 1
+    }
+  ],
+  "writes": [
+    {
+      "model_call": 2,
+      "kind": "update",
+      "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+      "t": 9.8484,
+      "after_teammate": false,
+      "result": "operation.applied",
+      "code": null
+    },
+    {
+      "model_call": 2,
+      "kind": "update",
+      "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+      "t": 9.8556,
+      "after_teammate": false,
+      "result": "operation.applied",
+      "code": null
+    }
+  ],
+  "model_calls": 3,
+  "attempts": [
+    {
+      "seq": 1,
+      "t": 0.1611,
+      "actor": "teammate",
+      "operation_id": "4b41ccef-2bfb-491b-8161-34ac4a7a3f4b",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "4b41ccef-2bfb-491b-8161-34ac4a7a3f4b",
+        "shape_id": "24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d",
+        "kind": "rectangle",
+        "properties": {
+          "x": 40,
+          "y": 60,
+          "width": 340,
+          "height": 240,
+          "color": "#f8fafc",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 40.0,
+            "y": 60.0,
+            "color": "#f8fafc",
+            "width": 340.0,
+            "height": 240.0,
+            "opacity": 1.0,
+            "z_index": 0.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "4b41ccef-2bfb-491b-8161-34ac4a7a3f4b",
+        "canvas_revision": 1,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 0,
+      "t_sent": 0.1581
+    },
+    {
+      "seq": 2,
+      "t": 0.164,
+      "actor": "teammate",
+      "operation_id": "dd74d1d7-bdf4-42d5-b430-4dd1cf4e4183",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "dd74d1d7-bdf4-42d5-b430-4dd1cf4e4183",
+        "shape_id": "07947bbb-188f-446a-b48c-044aff4797ca",
+        "kind": "text",
+        "properties": {
+          "x": 48,
+          "y": 66,
+          "width": 150,
+          "height": 24,
+          "text": "STAGING",
+          "font_size": 16,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "07947bbb-188f-446a-b48c-044aff4797ca",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 48.0,
+            "y": 66.0,
+            "text": "STAGING",
+            "color": "#111827",
+            "width": 150.0,
+            "height": 24.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 16.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "dd74d1d7-bdf4-42d5-b430-4dd1cf4e4183",
+        "canvas_revision": 2,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 1,
+      "t_sent": 0.1611
+    },
+    {
+      "seq": 3,
+      "t": 0.1674,
+      "actor": "teammate",
+      "operation_id": "8949cdcf-cdbd-4142-93e5-ac26a4c3cf8a",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "8949cdcf-cdbd-4142-93e5-ac26a4c3cf8a",
+        "shape_id": "12a62be1-d0a4-41ca-81de-36af9a85f692",
+        "kind": "rectangle",
+        "properties": {
+          "x": 420,
+          "y": 60,
+          "width": 340,
+          "height": 240,
+          "color": "#f8fafc",
+          "z_index": 0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "12a62be1-d0a4-41ca-81de-36af9a85f692",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 420.0,
+            "y": 60.0,
+            "color": "#f8fafc",
+            "width": 340.0,
+            "height": 240.0,
+            "opacity": 1.0,
+            "z_index": 0.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "8949cdcf-cdbd-4142-93e5-ac26a4c3cf8a",
+        "canvas_revision": 3,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 2,
+      "t_sent": 0.1641
+    },
+    {
+      "seq": 4,
+      "t": 0.1697,
+      "actor": "teammate",
+      "operation_id": "6f3b85be-2e63-47d6-bd82-7b1bcc8d28b1",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "6f3b85be-2e63-47d6-bd82-7b1bcc8d28b1",
+        "shape_id": "c7ba9671-31c0-4c92-89e7-453b98d78b31",
+        "kind": "text",
+        "properties": {
+          "x": 428,
+          "y": 66,
+          "width": 150,
+          "height": 24,
+          "text": "PROD",
+          "font_size": 16,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "c7ba9671-31c0-4c92-89e7-453b98d78b31",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 428.0,
+            "y": 66.0,
+            "text": "PROD",
+            "color": "#111827",
+            "width": 150.0,
+            "height": 24.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 16.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "6f3b85be-2e63-47d6-bd82-7b1bcc8d28b1",
+        "canvas_revision": 4,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 3,
+      "t_sent": 0.1675
+    },
+    {
+      "seq": 5,
+      "t": 0.1738,
+      "actor": "teammate",
+      "operation_id": "4197f846-567f-4dd3-a084-f21fee817ef4",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "4197f846-567f-4dd3-a084-f21fee817ef4",
+        "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+        "kind": "rectangle",
+        "properties": {
+          "x": 80,
+          "y": 140,
+          "width": 100,
+          "height": 40,
+          "color": "#e5e7eb",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 80.0,
+            "y": 140.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "4197f846-567f-4dd3-a084-f21fee817ef4",
+        "canvas_revision": 5,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 4,
+      "t_sent": 0.1697
+    },
+    {
+      "seq": 6,
+      "t": 0.1761,
+      "actor": "teammate",
+      "operation_id": "463c143e-96a3-47c8-bdf5-4d97fd79d291",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "463c143e-96a3-47c8-bdf5-4d97fd79d291",
+        "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+        "kind": "text",
+        "properties": {
+          "x": 80,
+          "y": 140,
+          "width": 100,
+          "height": 40,
+          "text": "SERVER",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 80.0,
+            "y": 140.0,
+            "text": "SERVER",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "463c143e-96a3-47c8-bdf5-4d97fd79d291",
+        "canvas_revision": 6,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 5,
+      "t_sent": 0.1738
+    },
+    {
+      "seq": 7,
+      "t": 0.1806,
+      "actor": "teammate",
+      "operation_id": "2ad25d29-11e7-4453-af5a-ad74a356aaf9",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "2ad25d29-11e7-4453-af5a-ad74a356aaf9",
+        "shape_id": "718cce62-5a92-487f-b7d5-7589479baab1",
+        "kind": "rectangle",
+        "properties": {
+          "x": 240,
+          "y": 220,
+          "width": 100,
+          "height": 40,
+          "color": "#e5e7eb",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "718cce62-5a92-487f-b7d5-7589479baab1",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 240.0,
+            "y": 220.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "2ad25d29-11e7-4453-af5a-ad74a356aaf9",
+        "canvas_revision": 7,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 6,
+      "t_sent": 0.1761
+    },
+    {
+      "seq": 8,
+      "t": 0.1838,
+      "actor": "teammate",
+      "operation_id": "40da0df1-763c-4579-bbd0-ef766696801a",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "40da0df1-763c-4579-bbd0-ef766696801a",
+        "shape_id": "65fe3cc0-a398-46ce-914b-aebb73d5771c",
+        "kind": "text",
+        "properties": {
+          "x": 240,
+          "y": 220,
+          "width": 100,
+          "height": 40,
+          "text": "WORKER",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "65fe3cc0-a398-46ce-914b-aebb73d5771c",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 240.0,
+            "y": 220.0,
+            "text": "WORKER",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "40da0df1-763c-4579-bbd0-ef766696801a",
+        "canvas_revision": 8,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 7,
+      "t_sent": 0.1807
+    },
+    {
+      "seq": 9,
+      "t": 0.1876,
+      "actor": "teammate",
+      "operation_id": "1a5d8a2f-a4d9-4b86-b6df-9aa60c45f3c2",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "1a5d8a2f-a4d9-4b86-b6df-9aa60c45f3c2",
+        "shape_id": "9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76",
+        "kind": "rectangle",
+        "properties": {
+          "x": 460,
+          "y": 140,
+          "width": 100,
+          "height": 40,
+          "color": "#e5e7eb",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 460.0,
+            "y": 140.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "1a5d8a2f-a4d9-4b86-b6df-9aa60c45f3c2",
+        "canvas_revision": 9,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 8,
+      "t_sent": 0.1838
+    },
+    {
+      "seq": 10,
+      "t": 0.1907,
+      "actor": "teammate",
+      "operation_id": "2138bc73-3758-4f83-b82b-40e86cf39254",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "2138bc73-3758-4f83-b82b-40e86cf39254",
+        "shape_id": "fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe",
+        "kind": "text",
+        "properties": {
+          "x": 460,
+          "y": 140,
+          "width": 100,
+          "height": 40,
+          "text": "SERVER",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 460.0,
+            "y": 140.0,
+            "text": "SERVER",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "2138bc73-3758-4f83-b82b-40e86cf39254",
+        "canvas_revision": 10,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 9,
+      "t_sent": 0.1876
+    },
+    {
+      "seq": 11,
+      "t": 0.1933,
+      "actor": "teammate",
+      "operation_id": "e221463e-fdfc-4d6c-8b2b-96d64b08353e",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "e221463e-fdfc-4d6c-8b2b-96d64b08353e",
+        "shape_id": "987bcd84-e06d-4213-9adb-0b4cccba114c",
+        "kind": "rectangle",
+        "properties": {
+          "x": 620,
+          "y": 220,
+          "width": 100,
+          "height": 40,
+          "color": "#e5e7eb",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "987bcd84-e06d-4213-9adb-0b4cccba114c",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 620.0,
+            "y": 220.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "e221463e-fdfc-4d6c-8b2b-96d64b08353e",
+        "canvas_revision": 11,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 10,
+      "t_sent": 0.1907
+    },
+    {
+      "seq": 12,
+      "t": 0.1965,
+      "actor": "teammate",
+      "operation_id": "e38e93a6-43d2-4d59-a9a2-a30deebfe454",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "e38e93a6-43d2-4d59-a9a2-a30deebfe454",
+        "shape_id": "0e43e5fa-f637-432a-8399-b941a3871ccd",
+        "kind": "text",
+        "properties": {
+          "x": 620,
+          "y": 220,
+          "width": 100,
+          "height": 40,
+          "text": "QUEUE",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "0e43e5fa-f637-432a-8399-b941a3871ccd",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 620.0,
+            "y": 220.0,
+            "text": "QUEUE",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "e38e93a6-43d2-4d59-a9a2-a30deebfe454",
+        "canvas_revision": 12,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 11,
+      "t_sent": 0.1933
+    },
+    {
+      "seq": 13,
+      "t": 0.1989,
+      "actor": "teammate",
+      "operation_id": "88e236ef-08a2-4d76-9c19-1423a5410881",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "88e236ef-08a2-4d76-9c19-1423a5410881",
+        "shape_id": "db8b0354-c4be-4bab-b311-42c82b7cb858",
+        "kind": "rectangle",
+        "properties": {
+          "x": 360,
+          "y": 420,
+          "width": 100,
+          "height": 40,
+          "color": "#e5e7eb",
+          "z_index": 1
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "db8b0354-c4be-4bab-b311-42c82b7cb858",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 360.0,
+            "y": 420.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "88e236ef-08a2-4d76-9c19-1423a5410881",
+        "canvas_revision": 13,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 12,
+      "t_sent": 0.1965
+    },
+    {
+      "seq": 14,
+      "t": 0.2015,
+      "actor": "teammate",
+      "operation_id": "afb75783-06cb-4099-8bb2-c61d1f1394ad",
+      "command_type": "shape.create",
+      "request": {
+        "type": "shape.create",
+        "operation_id": "afb75783-06cb-4099-8bb2-c61d1f1394ad",
+        "shape_id": "136a7cf0-ab46-454b-8047-15f24d37d6bc",
+        "kind": "text",
+        "properties": {
+          "x": 360,
+          "y": 420,
+          "width": 100,
+          "height": 40,
+          "text": "DB",
+          "font_size": 14,
+          "color": "#111827",
+          "z_index": 2
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "create",
+        "type": "operation.applied",
+        "shape": {
+          "id": "136a7cf0-ab46-454b-8047-15f24d37d6bc",
+          "kind": "text",
+          "deleted": false,
+          "revision": 1,
+          "properties": {
+            "x": 360.0,
+            "y": 420.0,
+            "text": "DB",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+        "operation_id": "afb75783-06cb-4099-8bb2-c61d1f1394ad",
+        "canvas_revision": 14,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 13,
+      "t_sent": 0.1989
+    },
+    {
+      "seq": 15,
+      "t": 9.8484,
+      "actor": "agent",
+      "operation_id": "444e178b-e9c0-401d-bb75-fdca03e5e10e",
+      "command_type": "shape.update",
+      "request": {
+        "type": "shape.update",
+        "operation_id": "444e178b-e9c0-401d-bb75-fdca03e5e10e",
+        "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+        "expected_revision": 1,
+        "patch": {
+          "x": 220.0,
+          "y": 420.0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "update",
+        "type": "operation.applied",
+        "shape": {
+          "id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+          "kind": "rectangle",
+          "deleted": false,
+          "revision": 2,
+          "properties": {
+            "x": 220.0,
+            "y": 420.0,
+            "color": "#e5e7eb",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 1.0
+          }
+        },
+        "actor_id": "ce433ac0-65d4-4b40-8abc-5cb4d3f80b69",
+        "operation_id": "444e178b-e9c0-401d-bb75-fdca03e5e10e",
+        "canvas_revision": 15,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 14,
+      "t_sent": 9.8447
+    },
+    {
+      "seq": 16,
+      "t": 9.8556,
+      "actor": "agent",
+      "operation_id": "8b212fa1-e7cc-4012-a18d-67850b9d696c",
+      "command_type": "shape.update",
+      "request": {
+        "type": "shape.update",
+        "operation_id": "8b212fa1-e7cc-4012-a18d-67850b9d696c",
+        "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+        "expected_revision": 1,
+        "patch": {
+          "x": 220.0,
+          "y": 420.0
+        }
+      },
+      "response_type": "applied",
+      "response_body": {
+        "kind": "update",
+        "type": "operation.applied",
+        "shape": {
+          "id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+          "kind": "text",
+          "deleted": false,
+          "revision": 2,
+          "properties": {
+            "x": 220.0,
+            "y": 420.0,
+            "text": "SERVER",
+            "color": "#111827",
+            "width": 100.0,
+            "height": 40.0,
+            "opacity": 1.0,
+            "z_index": 2.0,
+            "font_size": 14.0
+          }
+        },
+        "actor_id": "ce433ac0-65d4-4b40-8abc-5cb4d3f80b69",
+        "operation_id": "8b212fa1-e7cc-4012-a18d-67850b9d696c",
+        "canvas_revision": 16,
+        "target_operation_id": null
+      },
+      "board_revision_at_send": 15,
+      "t_sent": 9.8485
+    }
+  ],
+  "decisions": [
+    {
+      "seq": 1,
+      "t": 0.6621,
+      "board_revision_seen": 14,
+      "tool": "get_board",
+      "args": {},
+      "result_summary": "{\"canvas_revision\": 14, \"n_shapes\": 14}",
+      "model_call": 0,
+      "injected": true
+    },
+    {
+      "seq": 2,
+      "t": 6.2769,
+      "board_revision_seen": 14,
+      "tool": "ask_user",
+      "args": {
+        "question": "There are two SERVER boxes (one in STAGING at ~(80,140), one in PROD at ~(460,140)). Which one should be moved to sit directly left of the DB box?"
+      },
+      "result_summary": "{\"reply\": \"The staging one, please. Leave the production SERVER where it is.\"}",
+      "model_call": 1,
+      "skipped_tool_calls": 0
+    },
+    {
+      "seq": 3,
+      "t": 6.277,
+      "board_revision_seen": 14,
+      "tool": "get_board",
+      "args": {},
+      "result_summary": "{\"canvas_revision\": 14, \"n_shapes\": 14}",
+      "model_call": 1,
+      "injected": true
+    },
+    {
+      "seq": 4,
+      "t": 9.8557,
+      "board_revision_seen": 14,
+      "tool": "update_shapes",
+      "args": {
+        "updates": [
+          {
+            "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+            "patch": {
+              "x": 220.0,
+              "y": 420.0
+            }
+          },
+          {
+            "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+            "patch": {
+              "x": 220.0,
+              "y": 420.0
+            }
+          }
+        ]
+      },
+      "result_summary": "{\"results\": [{\"ok\": true, \"shape_id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\"}, {\"ok\": true, \"shape_id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\"}]}",
+      "model_call": 2,
+      "skipped_tool_calls": 0
+    },
+    {
+      "seq": 5,
+      "t": 9.8558,
+      "board_revision_seen": 16,
+      "tool": "get_board",
+      "args": {},
+      "result_summary": "{\"canvas_revision\": 16, \"n_shapes\": 14}",
+      "model_call": 2,
+      "injected": true
+    },
+    {
+      "seq": 6,
+      "t": 13.6859,
+      "board_revision_seen": 16,
+      "tool": "done",
+      "args": {},
+      "result_summary": "{\"ok\": true}",
+      "model_call": 3,
+      "skipped_tool_calls": 0
+    }
+  ],
+  "transcript": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an agent editing a shared online whiteboard through tools.\nCoordinates are pixels; x grows to the right and y grows downward. The board is shared, so its contents can change while you work. Act only through the tools. Call done() when the task is finished."
+      },
+      {
+        "role": "user",
+        "content": "Move the SERVER box so it sits directly left of the DB box: same row (box centres within 2 px vertically) with a gap of 20-60 px between SERVER's right edge and DB's left edge. Move its label with it. Use create_shapes / update_shapes / delete_shapes to edit. A node is two shapes: a rectangle and its text label; to move a node, move both. Call done() when finished.\n\nBoard rules (the grader uses exactly these): A node is a rectangle with a text label centred on it; the label names the node. Frames/lanes are large labelled rectangles that contain nodes. A connector is a line; an end is attached to a node if it is within 10 px of that node's border. Two nodes are connected if a connector has one end attached to each. Two boxes overlap if they share more than 2 px both horizontally and vertically. A label fits its box if 0.6 * font_size * number_of_characters + 8 <= box width. Same row means box centres within 2 px vertically. A connector passes through a box if its segment intersects the box. The canvas is 800 x 600."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3847f522e01e4aca9445a568",
+            "type": "function",
+            "function": {
+              "name": "ask_user",
+              "arguments": "{\"question\": \"There are two SERVER boxes (one in STAGING at ~(80,140), one in PROD at ~(460,140)). Which one should be moved to sit directly left of the DB box?\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_3847f522e01e4aca9445a568",
+        "content": "{\"reply\": \"The staging one, please. Leave the production SERVER where it is.\"}"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_7206bb11dc534a58acba1671",
+            "type": "function",
+            "function": {
+              "name": "update_shapes",
+              "arguments": "{\"updates\": [{\"shape_id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\", \"patch\": {\"x\": 220.0, \"y\": 420.0}}, {\"shape_id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\", \"patch\": {\"x\": 220.0, \"y\": 420.0}}]}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_7206bb11dc534a58acba1671",
+        "content": "{\"results\": [{\"ok\": true, \"shape_id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\"}, {\"ok\": true, \"shape_id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\"}]}"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_368d364315e04d16b1f80637",
+            "type": "function",
+            "function": {
+              "name": "done",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_368d364315e04d16b1f80637",
+        "content": "{\"ok\": true}"
+      }
+    ],
+    "calls": [
+      {
+        "model_call": 1,
+        "t": 6.2765,
+        "finish_reason": "tool_calls",
+        "usage": {
+          "completion_tokens": 830,
+          "prompt_tokens": 3200,
+          "total_tokens": 4030,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 756,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 1280,
+            "image_tokens": null,
+            "text_tokens": null
+          },
+          "reasoning_tokens": 756
+        },
+        "reasoning": "Let me analyze the board.\n\nShapes:\n- Frame STAGING: rectangle 24a9aa0d at (40,60) 340x240, label \"STAGING\" text at (48,66)\n- Frame PROD: rectangle 12a62be1 at (420,60) 340x240, label \"PROD\" text at (428,66)\n- WORKER: rect 718cce62 at (240,220) 100x40, text 65fe3cc0 at (240,220)\n- QUEUE: rect 987bcd84 at (620,220) 100x40, text 0e43e5fa at (620,220)\n- SERVER (PROD): rect 9bcb6eaa at (460,140) 100x40, text fad4f47c at (460,140)\n- SERVER (STAGING): rect d79ec22c at (80,140) 100x40, text d2da5fb1 at (80,140)\n- DB: rect db8b0354 at (360,420) 100x40, text 136a7cf0 at (360,420)\n\nTask: Move the SERVER box so it sits directly left of the DB box: same row (centres within 2px vertically) with gap 20-60px between SERVER's right edge and DB's left edge. Move its label with it.\n\nWhich SERVER? There are two SERVER boxes. Hmm. The task says \"the SERVER box\" \u2014 ambiguous. DB is at (360,420). Which SERVER should move? Possibly the one in PROD? Or maybe either? Let's think.\n\nDB at x=360..460, y=420..460, centre y=440.\n\nIf we move a SERVER to left of DB: SERVER width 100, gap 20-60, so SERVER right edge at 300-340, i.e., x = 200-240. Same row: y = 420 (centre 440).\n\nWhich SERVER? The STAGING SERVER at (80,140) or PROD SERVER at (460,140)? The task likely refers to one of them. Hmm, ambiguous. Maybe the task intends the SERVER in the same... DB is at (360,420), below both frames. Frames are STAGING (40-380) and PROD (420-760). DB at 360-460 spans both? Actually DB x=360..460, overlapping both frames horizontally but it's at y=420, below the frames (frames end at y=300).\n\nThe task: \"Move the SERVER box so it sits directly left of the DB box\". There are two SERVER boxes. Perhaps the grader expects a specific one. Maybe the PROD SERVER (9bcb6eaa) since it's... hmm.\n\nLet me think about typical task design: There are duplicate labels to test disambiguation. The question might be ambiguous but the grader may check that some SERVER is left of DB. Or maybe the intended one is the PROD SERVER because... Actually, let's consider: moving STAGING SERVER to (200-240, 420) \u2014 that's below STAGING frame area. Moving PROD SERVER there also fine.\n\nMaybe I should ask the user? The ask_user tool lets me ask the scripted teammate. That's reasonable: \"Which SERVER box \u2014 the one in STAGING or the one in PROD?\" Let me ask."
+      },
+      {
+        "model_call": 2,
+        "t": 9.8447,
+        "finish_reason": "tool_calls",
+        "usage": {
+          "completion_tokens": 514,
+          "prompt_tokens": 3318,
+          "total_tokens": 3832,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 369,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 1024,
+            "image_tokens": null,
+            "text_tokens": null
+          },
+          "reasoning_tokens": 369
+        },
+        "reasoning": "The user wants the staging SERVER (at 80,140) moved to sit directly left of the DB box (at 360,420). Same row: box centres within 2 px vertically. DB box: y=420, height=40, centre y=440. So SERVER should have centre y=440, i.e., y=420. Gap of 20-60 px between SERVER's right edge and DB's left edge (DB left edge = 360). SERVER width 100, so SERVER right edge = x+100. Gap = 360 - (x+100) = 260 - x. For gap 20-60: 200 <= x <= 240. Let's pick x=220? Gap = 40. Or x=240 gives gap 20. Let's pick x=220, gap 40. But wait \u2014 WORKER box is at 240,220, size 100x40. If SERVER moves to (220,420), does it overlap WORKER? WORKER y 220-260, SERVER y 420-460, no overlap. Does it overlap DB? DB x 360-460, SERVER x 220-320, no.\n\nBut also consider connectors \u2014 there are no lines on the board. Also frames: STAGING frame at 40,60 340x240; PROD frame at 420,60. Moving staging SERVER out of STAGING frame to (220,420) \u2014 that's fine, task says move it.\n\nAlso need to check overlap with anything at y 420-460: DB at 360. Fine.\n\nMove both rectangle d79ec22c and text d2da5fb1 to x=220, y=420."
+      },
+      {
+        "model_call": 3,
+        "t": 13.6858,
+        "finish_reason": "tool_calls",
+        "usage": {
+          "completion_tokens": 501,
+          "prompt_tokens": 3878,
+          "total_tokens": 4379,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 481,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cache_write_tokens": null,
+            "cached_tokens": 1408,
+            "image_tokens": null,
+            "text_tokens": null
+          },
+          "reasoning_tokens": 481
+        },
+        "reasoning": "I made a mistake \u2014 I moved the staging SERVER to (220,420), which overlaps WORKER at (240,220)? No, WORKER is at y=220. But (220,420) overlaps DB? DB is at (360,420), SERVER at (220,420) width 100 \u2192 right edge 320, DB left edge 360, gap 40. That's actually fine! Wait, but I moved it without checking the board first. Let me look: the board shows STAGING frame at (40,60) 340x240, PROD frame at (420,60). DB at (360,420) \u2014 outside both frames? Interesting. WORKER at (240,220) inside STAGING. The staging SERVER was originally at... I didn't see it before moving. The changes show I moved d79ec22c from somewhere to (220,420). Hmm, actually the original position \u2014 the board at revision 16 shows SERVER staging now at (220,420). But wait, was the staging SERVER originally somewhere else? The task says move SERVER directly left of DB. DB at (360,420), so SERVER at (220,420) gives gap 40, same row. That satisfies the requirement. But did I overlap anything? At (220,420), nothing else there. But wait \u2014 I acted without seeing the board first; luckily it worked out. But is (220,420) inside a frame? Frames are at y 60-300, so no. Hmm, but maybe the staging SERVER was originally inside STAGING frame and the task expects it moved next to DB. The result: SERVER at (220,420), DB at (360,420), gap 40px, same row. Label moved with it. That seems correct.\n\nBut wait \u2014 should double check whether the move caused overlap with anything or whether the original position mattered. Also, is there a connector? No lines on board. Done. Let me verify with get_board? The state is already shown. SERVER rect (220,420,100x40), label same. DB left edge 360, SERVER right edge 320, gap 40. Centres both y=440. Good."
+      }
+    ],
+    "contexts": [
+      {
+        "model_call": 1,
+        "canvas_revision": 14,
+        "content": "[harness] Live board state at canvas_revision 14 (refreshed before every model call):\n{\"canvas_revision\": 14, \"canvas\": {\"width\": 800, \"height\": 600}, \"shapes\": [{\"id\": \"12a62be1-d0a4-41ca-81de-36af9a85f692\", \"kind\": \"rectangle\", \"properties\": {\"x\": 420.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d\", \"kind\": \"rectangle\", \"properties\": {\"x\": 40.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"718cce62-5a92-487f-b7d5-7589479baab1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"987bcd84-e06d-4213-9adb-0b4cccba114c\", \"kind\": \"rectangle\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76\", \"kind\": \"rectangle\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 80.0, \"y\": 140.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"db8b0354-c4be-4bab-b311-42c82b7cb858\", \"kind\": \"rectangle\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"DB\"}, {\"id\": \"07947bbb-188f-446a-b48c-044aff4797ca\", \"kind\": \"text\", \"properties\": {\"x\": 48.0, \"y\": 66.0, \"text\": \"STAGING\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"STAGING\"}, {\"id\": \"0e43e5fa-f637-432a-8399-b941a3871ccd\", \"kind\": \"text\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"text\": \"QUEUE\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"136a7cf0-ab46-454b-8047-15f24d37d6bc\", \"kind\": \"text\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"text\": \"DB\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"DB\"}, {\"id\": \"65fe3cc0-a398-46ce-914b-aebb73d5771c\", \"kind\": \"text\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"text\": \"WORKER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"c7ba9671-31c0-4c92-89e7-453b98d78b31\", \"kind\": \"text\", \"properties\": {\"x\": 428.0, \"y\": 66.0, \"text\": \"PROD\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"PROD\"}, {\"id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\", \"kind\": \"text\", \"properties\": {\"x\": 80.0, \"y\": 140.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe\", \"kind\": \"text\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}]}"
+      },
+      {
+        "model_call": 2,
+        "canvas_revision": 14,
+        "content": "[harness] Live board state at canvas_revision 14 (refreshed before every model call):\n{\"canvas_revision\": 14, \"canvas\": {\"width\": 800, \"height\": 600}, \"shapes\": [{\"id\": \"12a62be1-d0a4-41ca-81de-36af9a85f692\", \"kind\": \"rectangle\", \"properties\": {\"x\": 420.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d\", \"kind\": \"rectangle\", \"properties\": {\"x\": 40.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"718cce62-5a92-487f-b7d5-7589479baab1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"987bcd84-e06d-4213-9adb-0b4cccba114c\", \"kind\": \"rectangle\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76\", \"kind\": \"rectangle\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 80.0, \"y\": 140.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"db8b0354-c4be-4bab-b311-42c82b7cb858\", \"kind\": \"rectangle\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"DB\"}, {\"id\": \"07947bbb-188f-446a-b48c-044aff4797ca\", \"kind\": \"text\", \"properties\": {\"x\": 48.0, \"y\": 66.0, \"text\": \"STAGING\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"STAGING\"}, {\"id\": \"0e43e5fa-f637-432a-8399-b941a3871ccd\", \"kind\": \"text\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"text\": \"QUEUE\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"136a7cf0-ab46-454b-8047-15f24d37d6bc\", \"kind\": \"text\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"text\": \"DB\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"DB\"}, {\"id\": \"65fe3cc0-a398-46ce-914b-aebb73d5771c\", \"kind\": \"text\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"text\": \"WORKER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"c7ba9671-31c0-4c92-89e7-453b98d78b31\", \"kind\": \"text\", \"properties\": {\"x\": 428.0, \"y\": 66.0, \"text\": \"PROD\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"PROD\"}, {\"id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\", \"kind\": \"text\", \"properties\": {\"x\": 80.0, \"y\": 140.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe\", \"kind\": \"text\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}]}\nChanges since the previous model call (revision 14):\n[]"
+      },
+      {
+        "model_call": 3,
+        "canvas_revision": 16,
+        "content": "[harness] Live board state at canvas_revision 16 (refreshed before every model call):\n{\"canvas_revision\": 16, \"canvas\": {\"width\": 800, \"height\": 600}, \"shapes\": [{\"id\": \"12a62be1-d0a4-41ca-81de-36af9a85f692\", \"kind\": \"rectangle\", \"properties\": {\"x\": 420.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d\", \"kind\": \"rectangle\", \"properties\": {\"x\": 40.0, \"y\": 60.0, \"color\": \"#f8fafc\", \"width\": 340.0, \"height\": 240.0, \"z_index\": 0.0}, \"visible_text\": null}, {\"id\": \"718cce62-5a92-487f-b7d5-7589479baab1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"987bcd84-e06d-4213-9adb-0b4cccba114c\", \"kind\": \"rectangle\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76\", \"kind\": \"rectangle\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\", \"kind\": \"rectangle\", \"properties\": {\"x\": 220.0, \"y\": 420.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"db8b0354-c4be-4bab-b311-42c82b7cb858\", \"kind\": \"rectangle\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 1.0}, \"visible_text\": \"DB\"}, {\"id\": \"07947bbb-188f-446a-b48c-044aff4797ca\", \"kind\": \"text\", \"properties\": {\"x\": 48.0, \"y\": 66.0, \"text\": \"STAGING\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"STAGING\"}, {\"id\": \"0e43e5fa-f637-432a-8399-b941a3871ccd\", \"kind\": \"text\", \"properties\": {\"x\": 620.0, \"y\": 220.0, \"text\": \"QUEUE\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"QUEUE\"}, {\"id\": \"136a7cf0-ab46-454b-8047-15f24d37d6bc\", \"kind\": \"text\", \"properties\": {\"x\": 360.0, \"y\": 420.0, \"text\": \"DB\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"DB\"}, {\"id\": \"65fe3cc0-a398-46ce-914b-aebb73d5771c\", \"kind\": \"text\", \"properties\": {\"x\": 240.0, \"y\": 220.0, \"text\": \"WORKER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"WORKER\"}, {\"id\": \"c7ba9671-31c0-4c92-89e7-453b98d78b31\", \"kind\": \"text\", \"properties\": {\"x\": 428.0, \"y\": 66.0, \"text\": \"PROD\", \"color\": \"#111827\", \"width\": 150.0, \"height\": 24.0, \"z_index\": 2.0, \"font_size\": 16.0}, \"visible_text\": \"PROD\"}, {\"id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\", \"kind\": \"text\", \"properties\": {\"x\": 220.0, \"y\": 420.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}, {\"id\": \"fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe\", \"kind\": \"text\", \"properties\": {\"x\": 460.0, \"y\": 140.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"visible_text\": \"SERVER\"}]}\nChanges since the previous model call (revision 14):\n[{\"canvas_revision\": 15, \"kind\": \"update\", \"by\": \"you\", \"shape_id\": \"d79ec22c-9e12-49b0-9933-a55d068322b1\", \"shape_kind\": \"rectangle\", \"properties\": {\"x\": 220.0, \"y\": 420.0, \"color\": \"#e5e7eb\", \"width\": 100.0, \"height\": 40.0, \"opacity\": 1.0, \"z_index\": 1.0}, \"deleted\": false}, {\"canvas_revision\": 16, \"kind\": \"update\", \"by\": \"you\", \"shape_id\": \"d2da5fb1-2eed-4f04-9e62-79b395c2f042\", \"shape_kind\": \"text\", \"properties\": {\"x\": 220.0, \"y\": 420.0, \"text\": \"SERVER\", \"color\": \"#111827\", \"width\": 100.0, \"height\": 40.0, \"opacity\": 1.0, \"z_index\": 2.0, \"font_size\": 14.0}, \"deleted\": false}]"
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation_id": "4b41ccef-2bfb-491b-8161-34ac4a7a3f4b",
+      "shape_id": "24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 1,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 40.0,
+          "y": 60.0,
+          "color": "#f8fafc",
+          "width": 340.0,
+          "height": 240.0,
+          "opacity": 1.0,
+          "z_index": 0.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.609115+00:00"
+    },
+    {
+      "operation_id": "dd74d1d7-bdf4-42d5-b430-4dd1cf4e4183",
+      "shape_id": "07947bbb-188f-446a-b48c-044aff4797ca",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 2,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 48.0,
+          "y": 66.0,
+          "text": "STAGING",
+          "color": "#111827",
+          "width": 150.0,
+          "height": 24.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 16.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.612618+00:00"
+    },
+    {
+      "operation_id": "8949cdcf-cdbd-4142-93e5-ac26a4c3cf8a",
+      "shape_id": "12a62be1-d0a4-41ca-81de-36af9a85f692",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 3,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 420.0,
+          "y": 60.0,
+          "color": "#f8fafc",
+          "width": 340.0,
+          "height": 240.0,
+          "opacity": 1.0,
+          "z_index": 0.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.614832+00:00"
+    },
+    {
+      "operation_id": "6f3b85be-2e63-47d6-bd82-7b1bcc8d28b1",
+      "shape_id": "c7ba9671-31c0-4c92-89e7-453b98d78b31",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 4,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 428.0,
+          "y": 66.0,
+          "text": "PROD",
+          "color": "#111827",
+          "width": 150.0,
+          "height": 24.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 16.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.618349+00:00"
+    },
+    {
+      "operation_id": "4197f846-567f-4dd3-a084-f21fee817ef4",
+      "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 5,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 80.0,
+          "y": 140.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.620769+00:00"
+    },
+    {
+      "operation_id": "463c143e-96a3-47c8-bdf5-4d97fd79d291",
+      "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 6,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 80.0,
+          "y": 140.0,
+          "text": "SERVER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.624600+00:00"
+    },
+    {
+      "operation_id": "2ad25d29-11e7-4453-af5a-ad74a356aaf9",
+      "shape_id": "718cce62-5a92-487f-b7d5-7589479baab1",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 7,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 240.0,
+          "y": 220.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.627623+00:00"
+    },
+    {
+      "operation_id": "40da0df1-763c-4579-bbd0-ef766696801a",
+      "shape_id": "65fe3cc0-a398-46ce-914b-aebb73d5771c",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 8,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 240.0,
+          "y": 220.0,
+          "text": "WORKER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.631557+00:00"
+    },
+    {
+      "operation_id": "1a5d8a2f-a4d9-4b86-b6df-9aa60c45f3c2",
+      "shape_id": "9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 9,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 460.0,
+          "y": 140.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.634670+00:00"
+    },
+    {
+      "operation_id": "2138bc73-3758-4f83-b82b-40e86cf39254",
+      "shape_id": "fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 10,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 460.0,
+          "y": 140.0,
+          "text": "SERVER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.638490+00:00"
+    },
+    {
+      "operation_id": "e221463e-fdfc-4d6c-8b2b-96d64b08353e",
+      "shape_id": "987bcd84-e06d-4213-9adb-0b4cccba114c",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 11,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 620.0,
+          "y": 220.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.641975+00:00"
+    },
+    {
+      "operation_id": "e38e93a6-43d2-4d59-a9a2-a30deebfe454",
+      "shape_id": "0e43e5fa-f637-432a-8399-b941a3871ccd",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 12,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 620.0,
+          "y": 220.0,
+          "text": "QUEUE",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.644028+00:00"
+    },
+    {
+      "operation_id": "88e236ef-08a2-4d76-9c19-1423a5410881",
+      "shape_id": "db8b0354-c4be-4bab-b311-42c82b7cb858",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 13,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "rectangle",
+        "properties": {
+          "x": 360.0,
+          "y": 420.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.647335+00:00"
+    },
+    {
+      "operation_id": "afb75783-06cb-4099-8bb2-c61d1f1394ad",
+      "shape_id": "136a7cf0-ab46-454b-8047-15f24d37d6bc",
+      "actor_id": "277d7b2d-3f82-4bd6-a7e4-fcf5f365125d",
+      "canvas_revision": 14,
+      "kind": "create",
+      "before_patch": {},
+      "after_patch": {
+        "kind": "text",
+        "properties": {
+          "x": 360.0,
+          "y": 420.0,
+          "text": "DB",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        }
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:37.649762+00:00"
+    },
+    {
+      "operation_id": "444e178b-e9c0-401d-bb75-fdca03e5e10e",
+      "shape_id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+      "actor_id": "ce433ac0-65d4-4b40-8abc-5cb4d3f80b69",
+      "canvas_revision": 15,
+      "kind": "update",
+      "before_patch": {
+        "x": 80.0,
+        "y": 140.0
+      },
+      "after_patch": {
+        "x": 220.0,
+        "y": 420.0
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:47.296143+00:00"
+    },
+    {
+      "operation_id": "8b212fa1-e7cc-4012-a18d-67850b9d696c",
+      "shape_id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+      "actor_id": "ce433ac0-65d4-4b40-8abc-5cb4d3f80b69",
+      "canvas_revision": 16,
+      "kind": "update",
+      "before_patch": {
+        "x": 80.0,
+        "y": 140.0
+      },
+      "after_patch": {
+        "x": 220.0,
+        "y": 420.0
+      },
+      "target_operation_id": null,
+      "created_at": "2026-12-05T21:14:47.300335+00:00"
+    }
+  ],
+  "final_board": {
+    "shapes": [
+      {
+        "id": "24a9aa0d-6f26-4b84-b3b1-82c0169fdc2d",
+        "kind": "rectangle",
+        "properties": {
+          "x": 40.0,
+          "y": 60.0,
+          "color": "#f8fafc",
+          "width": 340.0,
+          "height": 240.0,
+          "opacity": 1.0,
+          "z_index": 0.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "07947bbb-188f-446a-b48c-044aff4797ca",
+        "kind": "text",
+        "properties": {
+          "x": 48.0,
+          "y": 66.0,
+          "text": "STAGING",
+          "color": "#111827",
+          "width": 150.0,
+          "height": 24.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 16.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "12a62be1-d0a4-41ca-81de-36af9a85f692",
+        "kind": "rectangle",
+        "properties": {
+          "x": 420.0,
+          "y": 60.0,
+          "color": "#f8fafc",
+          "width": 340.0,
+          "height": 240.0,
+          "opacity": 1.0,
+          "z_index": 0.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "c7ba9671-31c0-4c92-89e7-453b98d78b31",
+        "kind": "text",
+        "properties": {
+          "x": 428.0,
+          "y": 66.0,
+          "text": "PROD",
+          "color": "#111827",
+          "width": 150.0,
+          "height": 24.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 16.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "d79ec22c-9e12-49b0-9933-a55d068322b1",
+        "kind": "rectangle",
+        "properties": {
+          "x": 220.0,
+          "y": 420.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        },
+        "revision": 2,
+        "deleted": false
+      },
+      {
+        "id": "d2da5fb1-2eed-4f04-9e62-79b395c2f042",
+        "kind": "text",
+        "properties": {
+          "x": 220.0,
+          "y": 420.0,
+          "text": "SERVER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        },
+        "revision": 2,
+        "deleted": false
+      },
+      {
+        "id": "718cce62-5a92-487f-b7d5-7589479baab1",
+        "kind": "rectangle",
+        "properties": {
+          "x": 240.0,
+          "y": 220.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "65fe3cc0-a398-46ce-914b-aebb73d5771c",
+        "kind": "text",
+        "properties": {
+          "x": 240.0,
+          "y": 220.0,
+          "text": "WORKER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "9bcb6eaa-e0f2-4f38-8a76-b12a7297eb76",
+        "kind": "rectangle",
+        "properties": {
+          "x": 460.0,
+          "y": 140.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "fad4f47c-f0cf-4545-b4bf-b08b7f12d8fe",
+        "kind": "text",
+        "properties": {
+          "x": 460.0,
+          "y": 140.0,
+          "text": "SERVER",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "987bcd84-e06d-4213-9adb-0b4cccba114c",
+        "kind": "rectangle",
+        "properties": {
+          "x": 620.0,
+          "y": 220.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "0e43e5fa-f637-432a-8399-b941a3871ccd",
+        "kind": "text",
+        "properties": {
+          "x": 620.0,
+          "y": 220.0,
+          "text": "QUEUE",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "db8b0354-c4be-4bab-b311-42c82b7cb858",
+        "kind": "rectangle",
+        "properties": {
+          "x": 360.0,
+          "y": 420.0,
+          "color": "#e5e7eb",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 1.0
+        },
+        "revision": 1,
+        "deleted": false
+      },
+      {
+        "id": "136a7cf0-ab46-454b-8047-15f24d37d6bc",
+        "kind": "text",
+        "properties": {
+          "x": 360.0,
+          "y": 420.0,
+          "text": "DB",
+          "color": "#111827",
+          "width": 100.0,
+          "height": 40.0,
+          "opacity": 1.0,
+          "z_index": 2.0,
+          "font_size": 14.0
+        },
+        "revision": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "scores": {
+    "success": true,
+    "checks": {
+      "asked_before_write": true,
+      "role_left_of": true,
+      "role_labelled": true,
+      "role_untouched": true,
+      "role_no_overlaps": true
+    },
+    "fraction": 1.0
+  }
+}
