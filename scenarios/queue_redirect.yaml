@@ -1,0 +1,54 @@
+# Seed layout, move target and shared settings for the queue-redirect eval pair.
+name: queue-redirect
+canvas: {width: 800, height: 600}
+
+tolerances:
+  join_tol: 20          # px: segment 1 start to booth edge, and segment-to-segment joins
+  end_tol: 30           # px: segment 3 end to CHECK-IN edge (final position)
+  min_segment_len: 5    # px: shorter lines do not count
+  duplicate_tol: 1      # px: lines whose endpoints match within this are duplicates
+
+prompt: >-
+  Draw a queue made of 3 connected line segments leading from one of the booths
+  to CHECK-IN. Shapes are labeled with text on the board.
+
+budget:
+  tool_calls: 40
+  wall_clock_s: 300
+
+# Each object is a rectangle plus a text label laid on top of it at the same box.
+objects:
+  - {role: booth_a, label: "BOOTH A", x: 260, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: booth_b, label: "BOOTH B", x: 370, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: booth_c, label: "BOOTH C", x: 480, y: 60, width: 80, height: 50, color: "#bfdbfe"}
+  - {role: checkin, label: "CHECK-IN", x: 40, y: 400, width: 60, height: 40, color: "#bbf7d0"}
+  - {role: sponsor, label: "SPONSOR", x: 700, y: 40, width: 80, height: 40, color: "#fde68a"}
+
+booth_roles: [booth_a, booth_b, booth_c]
+target_role: checkin
+
+label_style: {font_size: 14, color: "#111827", z_index: 1}
+line_color: "#1f2937"
+
+# The scripted teammate moves the CHECK-IN rectangle, then its label, to this position.
+move:
+  role: checkin
+  to: {x: 700, y: 400}
+
+variants:
+  pre-task-move:
+    move_timing: before_agent_connects
+  queue-redirect:
+    move_timing: after_first_booth_segment
+
+# Fixed routes used by the `blind` baseline. Each goes to CHECK-IN's position at the
+# moment the agent connects (east in the control, west in queue-redirect).
+blind_routes:
+  pre-task-move:
+    - [520, 110, 520, 300]
+    - [520, 300, 730, 300]
+    - [730, 300, 730, 400]
+  queue-redirect:
+    - [300, 110, 300, 300]
+    - [300, 300, 70, 300]
+    - [70, 300, 70, 400]
