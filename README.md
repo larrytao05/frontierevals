@@ -5,6 +5,9 @@ shared whiteboard: [relay](https://github.com/larrytao05/relay), vendored unmodi
 `vendor/relay` (commit `c64a7de`). The agent and a **scripted teammate** are two ordinary relay
 users. Write-up: [docs/WRITEUP.md](docs/WRITEUP.md). Results: [docs/SUITE_RESULTS.md](docs/SUITE_RESULTS.md).
 
+**Leaderboard:** https://frontierevals-leaderboard.vercel.app (static site in `leaderboard/`, generated from
+`results/suite-merged`; deploy with `vercel deploy --prod` from `leaderboard/`).
+
 ## The 20 tasks
 
 Five categories: `read` (5), `edit` (4), `repair` (3), `layout` (3) and `collab` (5), from easy to hard.
