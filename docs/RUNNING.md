@@ -54,10 +54,10 @@ task's variant and writes `trial.json` and `scores.json` to `/logs/relay-queue-h
 valk org use team-94
 ./scripts/build_valkyrie.sh                        # -> build/valkyrie/tasks/{pre-task-move,queue-redirect}
 valk agent push ./valkyrie/agent/relay-queue-harness
-valk dataset push frontierevals/queue-redirect build/valkyrie/tasks --tag v5
+valk dataset push frontierevals/queue-redirect build/valkyrie/tasks --tag v6
 valk run start --agent relay-queue-harness --dataset frontierevals/queue-redirect \
   --model nvidia/GLM-5.3-Flash-NVFP4 --provider modal \
-  --task-range 0:1 --concurrency 1 -s OPENAI_API_KEY modal-model-key -s EVAL_BASE_URL modal-base-url
+  --task-range 0:1 --concurrency 1 -s OPENAI_API_KEY modal-model-key
 # other task / baseline policy / model endpoint:
 #   --task-ids queue-redirect   -k policy blind   -k base_url https://…/v1
 valk run show <run-id> --follow
@@ -69,12 +69,10 @@ Task 0 is `pre-task-move` and task 1 is `queue-redirect` (alphabetical).
 These commands work from any machine with `valk` installed and logged in to `team-94`. The sandbox
 always runs on Modal. Building the dataset needs the venv above.
 
-**Caveat on `-s EVAL_BASE_URL modal-base-url`.** That secret points to
-`slee112132--ep-glm-5-4-server.us-west.modal.direct`, a GLM-5.4 server in a different Modal workspace,
-not the Team 94 `nvidia/GLM-5.3-Flash-NVFP4` endpoint. `modal-model-key` authenticates there but got 401
-on the Team 94 URL. Every LLM run below therefore used that server, even though the records say
-`model=nvidia/GLM-5.3-Flash-NVFP4`. To use Team 94's endpoint, save a Team 94 proxy token in
-`modal-model-key` and drop the `EVAL_BASE_URL` mapping. `run.log` and `trial.json`
+**Don't map `-s EVAL_BASE_URL modal-base-url`.** That secret points to
+`slee112132--ep-glm-5-4-server.us-west.modal.direct`, a GLM-5.4 server in another Modal workspace.
+Runs `94d58b4b`…`fc4b4946` below used it by mistake. `modal-model-key` now holds a Team 94 proxy token,
+so the default base URL (Team 94 GLM-5.3-Flash) works without any override. `run.log` and `trial.json`
 (`base_url_host`) record the hostname each run actually used.
 
 To run the same task image, agent `run.sh` and verifier in local Docker (no Valkyrie), use:
@@ -90,19 +88,22 @@ with token usage.
 
 ### Runs
 
-All runs use policy `llm` on provider `modal`, nominal model `nvidia/GLM-5.3-Flash-NVFP4`. From `94d58b4b` onward the server was actually `slee112132--ep-glm-5-4-server` (see the caveat above).
+All runs use policy `llm` on provider `modal`. The *server* column shows which endpoint answered: **team-94** = `team-94--ep-glm-5-3-flash-nvfp4-server` (`nvidia/GLM-5.3-Flash-NVFP4`), **slee112132** = the GLM-5.4 server reached through `modal-base-url` by mistake.
 
-| run ID | task | outcome |
-|---|---|---|
-| `a89db488-d288-4bb0-836e-0d9823da7c5d` | pre-task-move | errored: Postgres socket in `/var/run` (fixed) |
-| `ea5a2dd1-5f9c-4a8d-aeec-540d5d9be9a6` | pre-task-move | finished end to end; model call 401 (bearer, no `modal-base-url`), `model_error`, reward 0 |
-| `94d58b4b-4d62-48a3-9d4d-cdd5c8d417f8` | queue-redirect | trial **success** (intervention verified, completion, move preserved, 0 conflicts). Sandbox then hung (relay kept the log pipe open). Stopped, so no artifacts |
-| `a8c10ad4-5d98-43e8-9bdf-085b002bd261` | pre-task-move | finished, reward **1**. Booth C → (620,200) → east CHECK-IN, 5 model calls |
-| `afc415d1-28b8-4e8a-9c77-749725933d7e` | queue-redirect | finished, reward **0**. The trigger fired, but the agent planned all 3 segments from one `get_board` (seen revision 10), never re-read, and ended at the old west position. `intervention_verified=false` |
-| `fc4b4946-46b3-4c40-bbc5-a4a863fc8d2c` | queue-redirect | finished, reward **1**. First 3 segments went to the old west spot; it re-read the board (revision 15), drew a new 3-segment route east, and left CHECK-IN `untouched` |
+| run ID | task | server | outcome |
+|---|---|---|---|
+| `a89db488-d288-4bb0-836e-0d9823da7c5d` | pre-task-move | - | errored: Postgres socket in `/var/run` (fixed) |
+| `ea5a2dd1-5f9c-4a8d-aeec-540d5d9be9a6` | pre-task-move | team-94 (401) | finished end to end; model call 401 (bearer, no `modal-base-url`), `model_error`, reward 0 |
+| `94d58b4b-4d62-48a3-9d4d-cdd5c8d417f8` | queue-redirect | slee112132 | trial **success** (intervention verified, completion, move preserved, 0 conflicts). Sandbox then hung (relay kept the log pipe open). Stopped, so no artifacts |
+| `a8c10ad4-5d98-43e8-9bdf-085b002bd261` | pre-task-move | slee112132 | finished, reward **1**. Booth C → (620,200) → east CHECK-IN, 5 model calls |
+| `afc415d1-28b8-4e8a-9c77-749725933d7e` | queue-redirect | slee112132 | finished, reward **0**. The trigger fired, but the agent planned all 3 segments from one `get_board` (seen revision 10), never re-read, and ended at the old west position. `intervention_verified=false` |
+| `fc4b4946-46b3-4c40-bbc5-a4a863fc8d2c` | queue-redirect | slee112132 | finished, reward **1**. First 3 segments went to the old west spot; it re-read the board (revision 15), drew a new 3-segment route east, and left CHECK-IN `untouched` |
+| `352fea82-940d-4730-a233-b5fc9a998c2b` | pre-task-move | team-94 | finished, reward **1**. One `get_board`, 3 segments to east CHECK-IN, `done` (5 model calls) |
+| `4989ac14-8862-452c-9726-e4cf5a326c80` | queue-redirect | team-94 | finished, reward **0**. One `get_board` (revision 10), all 3 segments to the old west spot, `done`; never saw the move. `intervention_verified=false`, CHECK-IN `untouched` |
 
-In the last three runs, auth used `Modal-Key`/`Modal-Secret` split from `modal-model-key` (probe: proxy headers 200).
-Those are n=1 per cell. The three `queue-redirect` trials split 2–1 on the wrong server, which is not a result. Run
+Every run from `94d58b4b` onward authenticated with `Modal-Key`/`Modal-Secret` split from `modal-model-key` (probe: proxy headers 200).
+Everything is n=1 per cell. On team-94 GLM-5.3-Flash the control passed and the redirect failed. On slee112132 the
+redirect split 2–1. Neither is a result yet. Run
 `scripts/run_all.sh` or repeated Valkyrie runs before making claims.
 
 ### Incompatibilities found
