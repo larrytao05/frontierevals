@@ -221,7 +221,14 @@ def _verbatim(resp: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in resp.items() if k != "received_t"}
 
 
-def model_client_kwargs(api_key: str | None = None) -> dict[str, Any]:
+def _is_modal_host(base_url: str | None) -> bool:
+    from urllib.parse import urlparse
+
+    host = urlparse(base_url).hostname or "" if base_url else ""
+    return host.endswith((".modal.direct", ".modal.run"))
+
+
+def model_client_kwargs(api_key: str | None = None, base_url: str | None = None) -> dict[str, Any]:
     """Auth for OpenAI-compatible servers, including Modal proxy-auth endpoints.
 
     Modal endpoints with proxy auth want `Modal-Key`/`Modal-Secret` headers. Those come from
@@ -229,7 +236,8 @@ def model_client_kwargs(api_key: str | None = None) -> dict[str, Any]:
     object with `key`/`secret`). Any other OPENAI_API_KEY value is sent as a bearer token.
     """
     key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
-    modal_key, modal_secret = os.environ.get("MODAL_KEY"), os.environ.get("MODAL_SECRET")
+    # MODAL_KEY/MODAL_SECRET are only sent to Modal hosts; a key in OPENAI_API_KEY is meant for base_url.
+    modal_key, modal_secret = (os.environ.get("MODAL_KEY"), os.environ.get("MODAL_SECRET")) if _is_modal_host(base_url) else (None, None)
     if not (modal_key and modal_secret) and key:
         stripped = key.strip()
         if stripped.startswith("{"):
@@ -267,7 +275,7 @@ async def resolve_model_auth(base_url: str, api_key: str | None = None) -> tuple
 
     key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
     candidates: list[tuple[str, dict[str, Any]]] = []
-    proxy = model_client_kwargs(key)
+    proxy = model_client_kwargs(key, base_url)
     if proxy["default_headers"]:
         candidates.append(("modal_proxy_headers", proxy))
     candidates.append(("bearer", {"api_key": key or "unused", "default_headers": {}}))
@@ -324,7 +332,7 @@ async def run_llm(
     """Tool-calling loop. Returns the stop reason: done | budget | timeout | model_error."""
     from openai import AsyncOpenAI
 
-    client = AsyncOpenAI(base_url=base_url, **(client_kwargs or model_client_kwargs(api_key)))
+    client = AsyncOpenAI(base_url=base_url, **(client_kwargs or model_client_kwargs(api_key, base_url)))
     deadline = deadline or (time.monotonic() + scenario.wall_clock_s)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM_PROMPT},
