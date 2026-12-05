@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/build/valkyrie/tasks}"
-rm -rf "$OUT" && mkdir -p "$OUT"
+mkdir -p "$OUT"
 git -C "$ROOT" submodule update --init vendor/relay
 
 for VARIANT in pre-task-move queue-redirect; do
@@ -12,6 +12,7 @@ for VARIANT in pre-task-move queue-redirect; do
     queue-redirect) TIMING="right after the agent's first booth-anchored line" ;;
   esac
   T="$OUT/$VARIANT"
+  rm -rf "$T"
   mkdir -p "$T/environment/relay-server" "$T/environment/harness/valkyrie" "$T/tests"
   sed -e "s|@VARIANT@|$VARIANT|g" -e "s|@TIMING@|$TIMING|g" "$ROOT/valkyrie/task/task.toml.in" > "$T/task.toml"
   "$ROOT/.venv/bin/python" -c "from evalenv.scenario import load_scenario; print(load_scenario().prompt)" > "$T/instruction.md"
