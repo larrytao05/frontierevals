@@ -24,8 +24,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest                                       # geometry, graders, oracle/broken/null per task
 .venv/bin/python -m evalenv.run_task --task edit-04 --policy oracle --out results/check   # end to end, no model
 export OPENAI_API_KEY='wk-….ws-…'                      # Team 94 Modal proxy token
-.venv/bin/python -m evalenv.run_suite --models glm deepseek inkling --trials 5 --out results/suite-main
-.venv/bin/python -m evalenv.suite_report results/suite-main --md docs/SUITE_RESULTS.md
+.venv/bin/python -m evalenv.run_suite --models glm deepseek inkling --trials 3 --out results/suite-std
+.venv/bin/python -m evalenv.suite_report results/suite-std --md docs/SUITE_RESULTS.md
 ```
 
 `run_task --viewer USER:PASS --start-delay 15` invites a relay user as an observer, so you can watch
