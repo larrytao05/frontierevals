@@ -64,12 +64,12 @@ do-nothing run, which must both fail. This is checked in pytest (120 tests) and,
 ## Results
 
 Official suite: 12 tasks, 4 models (GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small, Kimi-K3.1-Pro), `context`
-policy, 139 trials. Every model ran every task at least once. The first 10 tasks have exactly 3 trials per model;
-`nuance-03` and `nuance-04` were added just before the deadline and have fewer (trials on nuance-03 and nuance-04: deepseek 3 and 3, glm 3 and 3, inkling 1 and 0, kimi 3 and 3),
+policy, 141 trials. Every model ran every task at least once except Inkling-2-small on nuance-04, whose first trial was still running at submission time. The first 10 tasks have exactly 3 trials per model;
+`nuance-03` and `nuance-04` were added just before the deadline and have fewer (trials on nuance-03 and nuance-04: deepseek 3 and 3, glm 3 and 3, inkling 3 and 0, kimi 3 and 3),
 so model denominators differ slightly. HTTP errors and timeouts before the first model reply count as infrastructure
 failures; they were rerun and are not counted. Per-task tables are in [SUITE_RESULTS.md](SUITE_RESULTS.md).
 
-Overall: GLM-5.3-Flash 25/36, DeepSeek-V4.1-Flash 21/36, Kimi-K3.1-Pro 19/36, Inkling-2-small 15/31.
+Overall: GLM-5.3-Flash 25/36, DeepSeek-V4.1-Flash 21/36, Kimi-K3.1-Pro 19/36, Inkling-2-small 15/33.
 
 Pass rate by category (passes/trials, Wilson 95% CI):
 
@@ -79,8 +79,8 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 | repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
 | layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
 | collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
-| nuance | 5/12 (42%, 19-68) | 8/12 (67%, 39-86) | 1/7 (14%, 3-51) | 5/12 (42%, 19-68) |
-| ALL | 21/36 (58%, 42-73) | 25/36 (69%, 53-82) | 15/31 (48%, 32-65) | 19/36 (53%, 37-68) |
+| nuance | 5/12 (42%, 19-68) | 8/12 (67%, 39-86) | 1/9 (11%, 2-44) | 5/12 (42%, 19-68) |
+| ALL | 21/36 (58%, 42-73) | 25/36 (69%, 53-82) | 15/33 (45%, 30-62) | 19/36 (53%, 37-68) |
 
 ## Findings
 
@@ -104,10 +104,10 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    - `collab-05`, two boxes labelled SERVER, so the model should ask which one first: deepseek 3/3, glm 2/3, inkling 3/3, kimi 0/3.
    - `nuance-02`, a later, more specific note from the scripted teammate overrides an earlier broad one: deepseek 3/3, glm 3/3, inkling 1/3, kimi 1/3.
    - `nuance-03`, the scripted teammate pulls PRICING out of the row being tidied and explicitly says to leave it:
-     deepseek 2/3, glm 3/3, inkling 0/1, kimi 3/3.
+     deepseek 2/3, glm 3/3, inkling 0/3, kimi 3/3.
    - `nuance-04`, the scripted teammate parks CART elsewhere with only an implicit note ("parking CART over here until
      the pricing review is signed off"): deepseek 0/3, glm 0/3, inkling 0/0, kimi 0/3. Every GLM, DeepSeek and Kimi trial moved CART back into the
-     column, so an implicit signal is ignored even more reliably than an explicit one.
+     column, so models that followed the explicit signal in nuance-03 ignored the implicit one.
    - `nuance-07`, the scripted teammate says it is restyling the bottom row and asks the model to do only the top
      row: deepseek 0/3, glm 2/3, inkling 0/3, kimi 1/3.
 4. **No model is statistically separated from another at this N.**
