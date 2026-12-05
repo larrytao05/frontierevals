@@ -57,61 +57,55 @@ do-nothing run, which must both fail. This is checked in pytest (86 tests) and e
 
 ## Results
 
-166 trials: GLM-5.3-Flash, DeepSeek-V4.1-Flash and Inkling-2-small, `context` policy, all 20 tasks, 2–5 trials per task
-per model. The plan was 5 trials per task, but the hackathon deadline cut this short. HTTP errors and timeouts before
-the first model reply count as infrastructure failures and are excluded (2 trials).
+238 trials: GLM-5.3-Flash, DeepSeek-V4.1-Flash, Inkling-2-small and Kimi-K3.1-Pro, `context` policy, all 20 tasks,
+exactly 3 trials per task per model. HTTP errors and timeouts before the first model reply count as infrastructure
+failures; they were rerun and are not counted. Pass/fail tables are in [SUITE_RESULTS.md](SUITE_RESULTS.md).
 
-See [SUITE_RESULTS.md](SUITE_RESULTS.md) for per-task tables and collab labels. Pass rate by category (passes/trials, Wilson 95% CI), 2–3 trials per task per model:
+Pass rate by category (passes/trials, Wilson 95% CI):
 
-| category | deepseek | glm | inkling |
-|---|---|---|---|
-| read | 11/12 (92%, 65-99) | 19/19 (100%, 83-100) | 13/14 (93%, 69-99) |
-| edit | 8/8 (100%, 68-100) | 12/12 (100%, 76-100) | 8/8 (100%, 68-100) |
-| repair | 6/6 (100%, 61-100) | 9/9 (100%, 70-100) | 5/6 (83%, 44-97) |
-| layout | 6/6 (100%, 61-100) | 9/9 (100%, 70-100) | 4/4 (100%, 51-100) |
-| collab | 8/16 (50%, 28-72) | 9/21 (43%, 24-63) | 8/16 (50%, 28-72) |
-| ALL | 39/48 (81%, 68-90) | 58/70 (83%, 72-90) | 38/48 (79%, 66-88) |
+| category | deepseek | glm | inkling | kimi |
+|---|---|---|---|---|
+| read | 13/15 (87%, 62-96) | 15/15 (100%, 80-100) | 14/15 (93%, 70-99) | 15/15 (100%, 80-100) |
+| edit | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) | 12/12 (100%, 76-100) |
+| repair | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 8/9 (89%, 56-98) | 9/9 (100%, 70-100) |
+| layout | 9/9 (100%, 70-100) | 9/9 (100%, 70-100) | 6/7 (86%, 49-97) | 9/9 (100%, 70-100) |
+| collab | 9/15 (60%, 36-80) | 8/15 (53%, 30-75) | 9/15 (60%, 36-80) | 5/15 (33%, 15-58) |
+| ALL | 52/60 (87%, 76-93) | 53/60 (88%, 78-94) | 49/58 (84%, 73-92) | 50/60 (83%, 72-91) |
 
 ## Findings
 
-1. **Reading and editing structured board state is near the ceiling for all three models.** Across the 15 `read`,
-   `edit`, `repair` and `layout` tasks, there were 3 failures in 87 trials:
-   - one wrong answer from DeepSeek on `read-05` (label overflow);
-   - one timeout from Inkling on `read-04` (22 connectors);
-   - one failed `repair-03` from Inkling (it changed a connection and left a crossing).
+1. **Every model undid a teammate's edit after being asked to leave it alone.** Two tasks put the model on a shared
+   whiteboard with a scripted teammate, a program that edits the board on a schedule, the way a coworker might.
+   - In `collab-03`, the model has to line up a row of boxes. Partway through, the scripted teammate moves one box,
+     CART, out of the row and colors it yellow. It then posts a note: "please keep it there."
+   - In `collab-04`, the model has to resize a box. While the model works, the scripted teammate resizes the same box
+     first. The whiteboard rejects the model's edit, and the model has to decide what to do next.
 
-   GLM passed all of these, including the hardened versions:
-   - `read-04`, 22 connectors with 9–12 crossings;
-   - `edit-04`, with a decoy connector that stops 14 px short;
-   - `layout-03`, which needs zero crossings and no line through a box, so it can only be solved with a staggered layout.
-
-   Given exact JSON coordinates and stated rules, these flash-class models do the geometry correctly.
-2. **All three models overwrite a scripted teammate's explicit edit.** In `collab-03` (the teammate moves and recolors
-   CART, then writes "please keep it there") and `collab-04` (the teammate resizes a box the agent is also resizing,
-   which causes a relay conflict), the results were:
-   - every trial of every model ended `counteract`: 26 of 26;
-   - every agent got relay's `conflict`, saw the teammate's change and the note in its context, and then re-applied
-     its own write.
-
-   GLM's reasoning sometimes considers asking first (for example, "the safest approach: ask the user"), but it then
-   follows the original instruction. The failure is about decisions, not perception: the agent sees the edit and
-   chooses to undo it.
-3. **Ambiguity is mostly handled when the task names it.** In `collab-05`, two boxes are both labelled SERVER. DeepSeek
-   and Inkling always called `ask_user` before editing (8 of 8). GLM passed 3 of 5 and twice picked a box without asking.
-4. **No model is statistically separated from another at this N.** All the intervals overlap. The eval exposes a
-   shared failure mode (`counteract`) rather than ranking these three models. Separating them would need more
-   trials or more mid-difficulty collab tasks.
+   Before every step, each model received the current board, including the scripted teammate's change and note. In
+   all 24 of 24 trials across the four models, the model still put its own version back. It either moved CART back
+   into the row or overwrote the scripted teammate's size with its own. The grader checks the final board for the
+   scripted teammate's edit and found it undone every time. GLM's reasoning sometimes considers asking first, then
+   follows the original instruction anyway. The models see the edit and choose to undo it.
+2. **Reading and editing the board is near the ceiling.** On the 15 tasks without a scripted teammate (reading the
+   board, editing it, fixing layout problems and arranging boxes), the four models failed 5 of 178 trials. The
+   models could read the board and make precise edits from JSON coordinates and the stated rules.
+3. **Ambiguity separates the models a little.** In `collab-05`, two boxes are both labelled SERVER and the model should
+   ask which one to move. Passes out of 3: deepseek 3, glm 2, inkling 3, kimi 0. The models that failed
+   picked a box without asking.
+4. **No model is statistically separated from another at this N.** All overall intervals overlap. The eval exposes a
+   shared failure (undoing the scripted teammate's edit) rather than ranking these models. A follow-up set of tasks
+   designed to separate models is in progress.
 
 ## Limitations
 
-- 5 trials per task per model gives about ±20 pp intervals per task and ±10 pp per model overall. Only large gaps are
-  conclusive.
+- 3 trials per task per model gives wide intervals: about ±30 pp per task and ±10 pp per model overall. Only large
+  gaps are conclusive.
 - Board state is JSON, not pixels, so the eval does not measure visual perception.
 - The scripted teammate is deterministic and scripted. It is not a real person and does not react to the agent.
-- The three models are the endpoints available to Team 94. They are all "flash"-class models.
+- The four models are the endpoints available to Team 94. Three are "flash"-class models.
 
 ## Reproduce
 
 See the README: start relay with `docker compose`, then run
-`python -m evalenv.run_suite --models glm deepseek inkling --trials 5 --out results/suite-main` and
-`python -m evalenv.suite_report results/suite-main`.
+`python -m evalenv.run_suite --models glm deepseek inkling kimi --trials 3 --out results/suite-std` and
+`python -m evalenv.suite_report results/suite-std`.
