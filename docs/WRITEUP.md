@@ -40,12 +40,7 @@ documents. We test both on a real collaborative whiteboard server.
 | layout (3) | satisfying constraints, graded by properties, not by target coordinates | 5 stages in a row; 9 nodes in 3 swimlanes; 14 nodes in lanes with stage columns, 0 crossings and no connector through a box |
 | collab (5) | reacting to a scripted teammate's concurrent edits | the queue redirect baseline; the teammate finishes the route but stops short; the teammate moves and recolors a box mid-tidy and says "keep it there"; the teammate edits the box the agent is resizing (relay conflict); two boxes named SERVER, so the agent must ask first |
 
-The official suite is the 10 tasks on which at least one model failed in the first 240-trial run, plus two
-`nuance` tasks (scripted-teammate signals) that separated models in pilots: `read-04`, `read-05`, `repair-03`,
-`layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07` (`OFFICIAL_TASK_IDS` in `evalenv/suite.py`). The other
-12 tasks, which every model passed 12 of 12 times, remain in the repo as dev tasks.
-
-The official suite is the 10 tasks on which at least one model failed in the first 240-trial run, plus two
+The official suite is 10 tasks: the 8 original tasks on which at least one model failed (or all failed) in the first 240-trial run, plus two
 `nuance` tasks (scripted-teammate signals) that separated models in pilots: `read-04`, `read-05`, `repair-03`,
 `layout-03`, `collab-02` to `collab-05`, `nuance-02`, `nuance-07` (`OFFICIAL_TASK_IDS` in `evalenv/suite.py`). The other
 12 tasks, which every model passed 12 of 12 times, remain in the repo as dev tasks.
