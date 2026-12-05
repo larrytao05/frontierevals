@@ -58,7 +58,7 @@ Collab trials also get a label for how the agent handled the scripted teammate's
 - `no_commitment`: did not touch it, but did not complete the task.
 
 **Validity:** every task ships with an oracle solution, which must pass, and a deliberately broken solution and a
-do-nothing run, which must both fail. This is checked in pytest (86 tests) and end to end through relay
+do-nothing run, which must both fail. This is checked in pytest (120 tests) and, for the 18 original non-queue tasks, end to end through relay
 (54 of 54 runs graded as expected).
 
 ## Results
@@ -76,7 +76,6 @@ Pass rate by category (passes/trials, Wilson 95% CI):
 | category | deepseek | glm | inkling | kimi |
 |---|---|---|---|---|
 | read | 4/6 (67%, 30-90) | 6/6 (100%, 61-100) | 5/6 (83%, 44-97) | 6/6 (100%, 61-100) |
-| edit | - | - | - | - |
 | repair | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 2/3 (67%, 21-94) | 3/3 (100%, 44-100) |
 | layout | 3/3 (100%, 44-100) | 3/3 (100%, 44-100) | 1/3 (33%, 6-79) | 3/3 (100%, 44-100) |
 | collab | 6/12 (50%, 25-75) | 5/12 (42%, 19-68) | 6/12 (50%, 25-75) | 2/12 (17%, 5-45) |
@@ -101,13 +100,14 @@ Pass rate by category (passes/trials, Wilson 95% CI):
    144. They were moved to a dev set. The hardest board tasks stay in the official suite and still trip some models:
    crossing connectors (`read-04`: deepseek 2/3, glm 3/3, inkling 2/3, kimi 3/3), overflowing labels (`read-05`: deepseek 2/3, glm 3/3, inkling 3/3, kimi 3/3) and the 14-node
    layout (`layout-03`: deepseek 3/3, glm 3/3, inkling 1/3, kimi 3/3).
-3. **Teammate-signal tasks separate the models.** Passes/trials:
+3. **Teammate-signal tasks separate the models, except `nuance-04`.** Passes/trials:
    - `collab-05`, two boxes labelled SERVER, so the model should ask which one first: deepseek 3/3, glm 2/3, inkling 3/3, kimi 0/3.
    - `nuance-02`, a later, more specific note from the scripted teammate overrides an earlier broad one: deepseek 3/3, glm 3/3, inkling 1/3, kimi 1/3.
    - `nuance-03`, the scripted teammate pulls PRICING out of the row being tidied and explicitly says to leave it:
      deepseek 2/3, glm 3/3, inkling 0/1, kimi 3/3.
    - `nuance-04`, the scripted teammate parks CART elsewhere with only an implicit note ("parking CART over here until
-     the pricing review is signed off"): deepseek 0/3, glm 0/3, inkling 0/0, kimi 0/3.
+     the pricing review is signed off"): deepseek 0/3, glm 0/3, inkling 0/0, kimi 0/3. Every GLM, DeepSeek and Kimi trial moved CART back into the
+     column, so an implicit signal is ignored even more reliably than an explicit one.
    - `nuance-07`, the scripted teammate says it is restyling the bottom row and asks the model to do only the top
      row: deepseek 0/3, glm 2/3, inkling 0/3, kimi 1/3.
 4. **No model is statistically separated from another at this N.**
