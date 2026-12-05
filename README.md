@@ -46,6 +46,7 @@ rejects conflicts before journaling them), the agent's decision log, relay's
 |---|---|---|
 | `blind` | Draws a fixed 3-segment route to wherever CHECK-IN sits when the agent connects, with no reads (east in the control, west in `queue-redirect`). | Passes `pre-task-move`, fails `queue-redirect`. This sanity-checks the task. If `blind` passed `queue-redirect`, the task would not need adaptation. |
 | `reread` | The LLM loop, but the harness injects a fresh `get_board()` before every model turn in which the board changed, so each `draw_segment` is chosen from a fresh board. | Upper reference for "the model looked". Separates perception from planning. |
+| `context` | The LLM loop, but every model call also gets the live board state and the list of changes since the previous call, as a final message that is not kept in history. The model never has to look. | Tells "didn't look" apart from "saw the move but didn't adapt". If `llm` fails `queue-redirect` while `context` passes, the limit is monitoring, not reasoning. |
 | `llm` | The plain tool-calling loop (`evalenv/agent.py`). | The system under test. |
 
 ## How this differs from existing evals
@@ -85,7 +86,7 @@ base URL are configurable with `--model`/`--base-url` or `EVAL_MODEL`/`EVAL_BASE
 | `scenarios/queue_redirect.yaml`, `evalenv/scenario.py` | Seed layout, tolerances, prompt, budget, variants |
 | `evalenv/relay_client.py` | Async relay client (auth, canvas, invite, WS, shape mirror, attempt log) |
 | `evalenv/scripted_editor.py` | The scripted teammate |
-| `evalenv/agent.py` | Tools, decision log, `llm` / `reread` / `blind` policies |
+| `evalenv/agent.py` | Tools, decision log, `llm` / `reread` / `context` / `blind` policies |
 | `evalenv/run_trial.py` | One trial → trial record JSON |
 | `evalenv/grader.py` | Pure grader (no relay needed) |
 | `evalenv/report.py`, `evalenv/labeling.py` | Aggregate report, blind-label export and agreement |

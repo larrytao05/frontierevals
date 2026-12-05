@@ -113,7 +113,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         else:
             stop_reason = await run_llm(
                 tools, scenario, args.model, args.base_url,
-                reread=args.policy == "reread", deadline=deadline, client_kwargs=client_kwargs,
+                reread=args.policy == "reread", context=args.policy == "context", deadline=deadline, client_kwargs=client_kwargs,
             )
         await teammate.finish()
         await asyncio.sleep(args.settle_s)
@@ -154,7 +154,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--variant", choices=VARIANTS, required=True)
-    p.add_argument("--policy", choices=("llm", "blind", "reread"), required=True)
+    p.add_argument("--policy", choices=("llm", "blind", "reread", "context"), required=True)
     p.add_argument("--model", default=os.environ.get("EVAL_MODEL", DEFAULT_MODEL))
     p.add_argument("--base-url", default=os.environ.get("EVAL_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL)
     p.add_argument("--relay-url", default=os.environ.get("RELAY_URL", DEFAULT_RELAY_URL))

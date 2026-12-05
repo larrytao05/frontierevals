@@ -15,8 +15,8 @@ fi
 "$ROOT/scripts/up.sh"
 mkdir -p "$OUT"
 
-if [[ " $POLICIES " =~ " llm " || " $POLICIES " =~ " reread " ]] && [ -z "${OPENAI_API_KEY:-}" ]; then
-  echo "warning: OPENAI_API_KEY is not set; llm/reread trials will record model_error" >&2
+if [[ " $POLICIES " =~ " llm " || " $POLICIES " =~ " reread " || " $POLICIES " =~ " context " ]] && [ -z "${OPENAI_API_KEY:-}" ]; then
+  echo "warning: OPENAI_API_KEY is not set; llm/reread/context trials will record model_error" >&2
 fi
 
 for policy in $POLICIES; do

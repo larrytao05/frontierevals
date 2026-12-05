@@ -1,7 +1,7 @@
-"""Agent policies: the LLM tool-calling loop plus `blind` and `reread` baselines.
+"""Agent policies: the LLM tool-calling loop plus `blind`, `reread` and `context` baselines.
 
 All policies act through the same tool layer (`BoardTools`) and write the same decision
-log: one entry per model call (plus `injected: true` entries for reread board reads), `{seq, t, board_revision_seen, tool, args, result_summary}`.
+log: one entry per model call (plus `injected: true` entries for reread/context board reads), `{seq, t, board_revision_seen, tool, args, result_summary}`.
 `board_revision_seen` is the highest canvas revision whose board state or events have been
 delivered to the policy through `get_board`/`get_events` (including harness-injected reads).
 Acknowledgements of the agent's own writes do not raise it.
@@ -326,6 +326,7 @@ async def run_llm(
     base_url: str,
     api_key: str | None = None,
     reread: bool = False,
+    context: bool = False,
     deadline: float | None = None,
     temperature: float = 0.0,
     client_kwargs: dict[str, Any] | None = None,
@@ -351,6 +352,24 @@ async def run_llm(
         tools.log("get_board", {}, {"canvas_revision": board["canvas_revision"], "n_shapes": len(board["shapes"])}, injected=True)
         messages.append({"role": "user", "content": "[harness] Fresh get_board() result:\n" + json.dumps(board)})
 
+    last_context_rev = -1
+
+    def context_message() -> dict[str, Any]:
+        """Current board plus changes since the previous call, sent with this call only (not kept in history)."""
+        nonlocal last_context_rev
+        board = tools.get_board()
+        parts = [f"[harness] Live board state at canvas_revision {board['canvas_revision']} "
+                 "(refreshed before every model call):", json.dumps(board)]
+        if last_context_rev >= 0:
+            events = tools.get_events(last_context_rev)["events"]
+            parts += [f"Changes since the previous model call (revision {last_context_rev}):", json.dumps(events)]
+        last_context_rev = board["canvas_revision"]
+        tools.log("context", {}, {"canvas_revision": board["canvas_revision"], "n_shapes": len(board["shapes"])}, injected=True)
+        content = "\n".join(parts)
+        tools.transcript.setdefault("contexts", []).append(
+            {"model_call": tools.model_call + 1, "canvas_revision": board["canvas_revision"], "content": content})
+        return {"role": "user", "content": content}
+
     try:
         while not tools.done:
             if calls >= scenario.tool_call_budget:
@@ -361,11 +380,12 @@ async def run_llm(
             # reread: every model turn (hence every draw_segment decision) starts from a fresh board.
             if reread and tools.user.canvas_revision != last_injected_rev:
                 inject_board()
+            sent = messages + [context_message()] if context else messages
             tools.model_call += 1
             try:
                 resp = await asyncio.wait_for(
                     client.chat.completions.create(
-                        model=model, messages=messages, tools=TOOL_SPECS, tool_choice="auto", temperature=temperature
+                        model=model, messages=sent, tools=TOOL_SPECS, tool_choice="auto", temperature=temperature
                     ),
                     timeout=remaining,
                 )
