@@ -90,7 +90,7 @@ async def run(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--models", nargs="+", choices=list(MODELS), default=["glm"])
-    p.add_argument("--tasks", nargs="+", default=["all"], help="task ids, or `all` (the 20-task suite) or `official` (the 10-task official suite) or `v2` (nuance tasks)")
+    p.add_argument("--tasks", nargs="+", default=["all"], help="task ids, or `all` (the 20-task suite) or `official` (the 12-task official suite) or `v2` (nuance tasks)")
     p.add_argument("--trials", type=int, default=3)
     p.add_argument("--policy", default="context")
     p.add_argument("--default-concurrency", type=int, default=4)

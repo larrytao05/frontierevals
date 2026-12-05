@@ -612,10 +612,11 @@ TASK_IDS = ["read-01", "read-02", "read-03", "read-04", "read-05", "edit-01", "e
             "repair-01", "repair-02", "repair-03", "layout-01", "layout-02", "layout-03",
             "collab-01", "collab-02", "collab-03", "collab-04", "collab-05"]
 
-# Official suite: the original tasks on which at least one model failed in the 240-trial run, plus the two
+# Official suite: the original tasks on which at least one model failed in the 240-trial run, plus four
 # nuance tasks that separated models in pilots. The other 12 tasks (every model passed 12/12) stay as dev tasks.
 OFFICIAL_TASK_IDS = ["read-04", "read-05", "repair-03", "layout-03",
-                     "collab-02", "collab-03", "collab-04", "collab-05", "nuance-02", "nuance-07"]
+                     "collab-02", "collab-03", "collab-04", "collab-05",
+                     "nuance-02", "nuance-03", "nuance-04", "nuance-07"]
 
 
 def build_all() -> dict[str, dict[str, Any]]:

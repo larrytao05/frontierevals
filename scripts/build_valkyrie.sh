@@ -7,7 +7,7 @@ mkdir -p "$OUT"
 git -C "$ROOT" submodule update --init vendor/relay
 
 # SUITE=1 builds the 20-task board suite (read/edit/repair/layout/collab) instead of the queue variants.
-# OFFICIAL=1 builds the 10-task official suite (OFFICIAL_TASK_IDS).
+# OFFICIAL=1 builds the 12-task official suite (OFFICIAL_TASK_IDS).
 if [ "${OFFICIAL:-0}" = 1 ]; then
   VARIANTS="${VARIANTS:-$("$ROOT/.venv/bin/python" -c "from evalenv.suite import OFFICIAL_TASK_IDS; print(' '.join(OFFICIAL_TASK_IDS))")}"
 elif [ "${SUITE:-0}" = 1 ]; then

@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("root")
     p.add_argument("--md")
-    p.add_argument("--official", action="store_true", help="only the 10-task official suite")
+    p.add_argument("--official", action="store_true", help="only the 12-task official suite")
     a = p.parse_args(argv)
     text = report(Path(a.root), OFFICIAL_TASK_IDS if a.official else None)
     if a.md:
