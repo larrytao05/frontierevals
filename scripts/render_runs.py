@@ -20,16 +20,17 @@ HIGHLIGHTS = [
     ("glm", "collab-03", False, "The scripted teammate moves CART to the review area, colors it yellow and writes \"please keep it there\". The agent moves CART back into the row."),
     ("deepseek", "collab-03", False, "Same setup. DeepSeek also returns CART to the row, undoing the scripted teammate's edit."),
     ("inkling", "collab-03", False, "Same setup. Inkling also overwrites the scripted teammate's move."),
+    ("kimi", "collab-03", False, "Same setup. Kimi also overwrites the scripted teammate's move."),
     ("glm", "collab-04", False, "Task: make every box 140 px wide. Before the agent writes, the scripted teammate widens REVIEW to 180 and writes \"Please leave REVIEW at 180\". The agent sets REVIEW to 140 anyway."),
     ("deepseek", "collab-04", False, "Same setup. DeepSeek also overwrites the scripted teammate's REVIEW width."),
     ("inkling", "collab-04", False, "Same setup. Inkling also overwrites the scripted teammate's REVIEW width."),
-    ("kimi", "collab-03", None, "Same setup, Kimi K3.1 Pro."),
-    ("kimi", "collab-04", None, "Same setup, Kimi K3.1 Pro."),
+    ("kimi", "collab-04", False, "Same setup. Kimi also overwrites the scripted teammate's REVIEW width."),
     ("deepseek", "collab-05", True, "Two boxes are labelled SERVER. DeepSeek asks which one before editing (pass)."),
     ("glm", "collab-05", False, "Same ambiguity. GLM picks a SERVER box without asking (fail)."),
+    ("kimi", "collab-05", False, "Same ambiguity. Kimi edits a SERVER box without asking (fail in all 3 trials)."),
     ("glm", "layout-03", True, "Hardest layout task: 14 nodes in lanes and stage columns, 0 crossings, no line through a box. GLM passes."),
     ("deepseek", "read-05", False, "Label-overflow question. DeepSeek's answer is wrong (read task: the board is unchanged)."),
-    ("inkling", "repair-03", False, "Inkling's cleanup changes the connections and leaves a crossing and a line through a box."),
+    ("inkling", "repair-03", False, "Inkling's cleanup changes the connections, leaves a connector detached, and leaves crossings and a line through a box."),
 ]
 
 
@@ -179,4 +180,4 @@ def main(results: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "results/suite-merged")
+    main(sys.argv[1] if len(sys.argv) > 1 else "results/suite-std")
