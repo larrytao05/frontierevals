@@ -26,7 +26,7 @@ export OPENAI_API_KEY='wk-….ws-…'                      # Team 94 Modal proxy
 ```
 
 `run_task --viewer USER:PASS --start-delay 15` invites a relay user as an observer, so you can watch
-a trial live in relay's web client (`http://localhost:5173`).
+a trial live in relay's web client: start it with `docker run -d --network host $(docker build -q vendor/relay/client)`, log in at `http://localhost:5173` and open `/canvases/<id>` (the id is printed on stderr).
 
 ---
 
