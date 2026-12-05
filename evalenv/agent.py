@@ -119,6 +119,7 @@ class BoardTools:
         self.scenario = scenario
         self.t0 = attempt_t0
         self.decisions: list[dict[str, Any]] = []
+        self.transcript: dict[str, Any] = {"messages": [], "calls": []}
         self.board_revision_seen = 0
         self.seen_revisions: dict[str, int] = {}  # shape_id -> revision last shown to the policy
         self.done = False
@@ -338,6 +339,7 @@ async def run_llm(
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": scenario.prompt},
     ]
+    tools.transcript["messages"] = messages
     calls = 0
 
     last_injected_rev = -1
@@ -373,6 +375,12 @@ async def run_llm(
                 tools.log(None, None, {"model_error": f"{type(exc).__name__}: {exc}"})
                 return "model_error"
             msg = resp.choices[0].message
+            usage = getattr(resp, "usage", None)
+            tools.transcript["calls"].append({
+                "model_call": tools.model_call, "t": tools.now(), "finish_reason": resp.choices[0].finish_reason,
+                "usage": usage.model_dump() if usage is not None else None,
+                "reasoning": getattr(msg, "reasoning_content", None),
+            })
             tool_calls = list(msg.tool_calls or [])
             assistant: dict[str, Any] = {"role": "assistant", "content": msg.content or ""}
             if tool_calls:

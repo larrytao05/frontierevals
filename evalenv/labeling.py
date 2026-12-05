@@ -19,8 +19,9 @@ from pathlib import Path
 from typing import Any
 
 from evalenv.report import load_records
+from evalenv.trace import agent_shape_ids, board_svg as trace_board_svg
 
-HIDDEN = {"scores", "expected", "description", "_path", "policy", "model", "base_url", "fixture"}
+HIDDEN = {"scores", "expected", "description", "_path", "policy", "model", "base_url", "fixture", "model_auth", "transcript"}
 CSV_FIELDS = ["trial_id", "completion", "preserved_move", "intervention_verified", "labeler", "notes"]
 
 
@@ -29,28 +30,7 @@ def redact(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def board_svg(record: dict[str, Any]) -> str:
-    agent = record["actors"]["agent"]
-    created_by = {op["shape_id"]: op["actor_id"] for op in record["operations"] if op["kind"] == "create"}
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="820" height="620" viewBox="-10 -10 820 620">',
-             '<rect x="0" y="0" width="800" height="600" fill="#ffffff" stroke="#9ca3af"/>']
-    for x in range(0, 801, 100):
-        parts.append(f'<line x1="{x}" y1="0" x2="{x}" y2="600" stroke="#f3f4f6"/><text x="{x + 2}" y="598" font-size="9" fill="#9ca3af">{x}</text>')
-    for y in range(0, 601, 100):
-        parts.append(f'<line x1="0" y1="{y}" x2="800" y2="{y}" stroke="#f3f4f6"/><text x="2" y="{y - 2}" font-size="9" fill="#9ca3af">{y}</text>')
-    shapes = [s for s in record["final_board"]["shapes"] if not s.get("deleted")]
-    for s in sorted(shapes, key=lambda s: s["properties"].get("z_index", 0)):
-        p = s["properties"]
-        if s["kind"] == "rectangle":
-            parts.append(f'<rect x="{p["x"]}" y="{p["y"]}" width="{p["width"]}" height="{p["height"]}" fill="{p.get("color", "#e5e7eb")}" stroke="#374151"/>')
-        elif s["kind"] == "text":
-            parts.append(f'<text x="{p["x"] + p["width"] / 2}" y="{p["y"] + p["height"] / 2 + 5}" text-anchor="middle" font-size="{p.get("font_size", 14)}" font-family="sans-serif">{p["text"]}</text>')
-        elif s["kind"] == "line":
-            color = "#dc2626" if created_by.get(s["id"]) == agent else "#6b7280"
-            parts.append(f'<line x1="{p["x1"]}" y1="{p["y1"]}" x2="{p["x2"]}" y2="{p["y2"]}" stroke="{color}" stroke-width="3"/>')
-            for px, py in ((p["x1"], p["y1"]), (p["x2"], p["y2"])):
-                parts.append(f'<circle cx="{px}" cy="{py}" r="3" fill="{color}"/>')
-    parts.append("</svg>")
-    return "\n".join(parts)
+    return trace_board_svg(record["final_board"]["shapes"], agent_shape_ids(record))
 
 
 def timeline(record: dict[str, Any], blind_id: str) -> str:

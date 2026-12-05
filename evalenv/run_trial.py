@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from evalenv.trace import write_trace
 from evalenv.agent import DEFAULT_BASE_URL, DEFAULT_MODEL, BoardTools, resolve_model_auth, run_blind, run_llm
 from evalenv.grader import first_qualifying_line_actor, grade
 from evalenv.relay_client import DEFAULT_ORIGIN, AttemptLog, RelayUser
@@ -138,6 +139,7 @@ async def run_trial(args: argparse.Namespace) -> dict[str, Any]:
         "agent_created_segment1": None,
         "attempts": log.entries,
         "decisions": tools.decisions if tools else [],
+        "transcript": tools.transcript if tools and args.policy != "blind" else None,
         "operations": operations,
         "final_board": {"canvas_revision": max((o["canvas_revision"] for o in operations), default=0), "shapes": final_shapes},
         "chat": [],
@@ -172,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=2, default=str))
+    write_trace(json.loads(json.dumps(record, default=str)), out.with_suffix(".html"))
     s = record["scores"]
     print(json.dumps({"trial_id": record["trial_id"], "out": str(out), "stop_reason": record["stop_reason"],
                       **{k: v for k, v in s.items() if k != "path"}}))
